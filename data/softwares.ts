@@ -37,6 +37,11 @@ export interface ComparisonRow {
   ours: string;
 }
 
+export interface TargetAudienceSection {
+  title: string;
+  items: string[];
+}
+
 export interface Software {
   id: string;
   name: string;
@@ -67,6 +72,7 @@ export interface Software {
   modulesSectionTitle?: string;
   modulesSectionSubtitle?: string;
   modules?: ModuleItem[];
+  targetAudienceSection?: TargetAudienceSection;
   stepsSection?: {
     title: string;
     steps: { number: string; title: string; description: string }[];
@@ -607,20 +613,146 @@ Fini les carnets papier, les montures oubliées en atelier et les relances manue
   },
   {
     id: "parapro-suite",
-    name: "ParaPro POS",
-    tagline: "Point de vente et gestion de stock haute vitesse pour parapharmacies.",
+    name: "ParaPro Maroc",
+    brandName: "ParaPro Maroc",
+    tagline:
+      "Pilotez votre caisse POS, maîtrisez vos dates de péremption, gérez vos commandes WhatsApp et suivez votre trésorerie en temps réel — 100 % hors ligne, rapide et sans abonnement mensuel.",
     description:
-      "Encaissement rapide, scan code-barres, gestion du stock et suivi des règlements clients avec synchronisation et coordination simplifiée.",
+      "ParaPro Maroc : Le logiciel de gestion complet pensé pour les parapharmacies au Maroc.",
     category: "Point de Vente",
-    price: "Licence unique",
-    image: "/screenshots/parapro.png",
+    price: "Sans abonnement mensuel",
+    badge: "100% Hors-Ligne & Maroc",
+    primaryCtaLabel: "Demander une démonstration gratuite",
+    secondaryCtaLabel: "Tester sur WhatsApp",
+    image: "/screenshots/parapro-1.png",
+    gallery: [
+      "/screenshots/parapro-1.png",
+      "/screenshots/parapro-2.png",
+      "/screenshots/parapro-3.png",
+    ],
     demoUrl: "https://parapro-maroc.web.app",
     downloadUrl: "/downloads/ParaPro-Setup.exe",
     whatsappPhone: "212658204441",
     features: [
-      "Scan code-barres ultra-rapide",
-      "Gestion des crédits et paiements partiels",
-      "Synchronisation mobile temps réel",
+      "Tableau de Bord & Pilotage en Temps Réel (CA jour, stock, commandes WhatsApp, crédits & alertes péremption)",
+      "Caisse POS Rapide & Remises (code-barres, paiements complets/partiels/crédit & ticket de caisse)",
+      "Gestion de Stock, Dépôts & BTI (seuils réapprovisionnement, multi-dépôts & dates courtes < 6 mois)",
+      "Facturation, Devis & Bons de Livraison (BL) avec conversion rapide en facture définitive",
+      "Commandes Mobiles & Expéditions (WhatsApp, téléphone, livraison jusqu'à l'encaissement final)",
+      "Clients, Fournisseurs, Trésorerie, Bilan 10 ans & Admin / Droits utilisateurs",
     ],
+    pillars: [
+      {
+        title: "Zéro coupure, 100 % local",
+        description:
+          "Votre logiciel fonctionne sans dépendance internet. Même en cas de coupure réseau, votre caisse encaisse et vos données restent sécurisées sur votre poste.",
+      },
+      {
+        title: "Zéro perte sur les dates courtes",
+        description:
+          "Grâce aux alertes automatiques de péremption (< 6 mois) et à la gestion intelligente des stocks, écoulez vos produits sensibles avant qu'ils ne pèsent sur votre marge.",
+      },
+      {
+        title: "Connecté au terrain & à WhatsApp",
+        description:
+          "Centralisez les commandes reçues par téléphone ou WhatsApp et relancez vos clients ou crédits en un clic.",
+      },
+      {
+        title: "Rentabilité immédiate",
+        description:
+          "Pas d'abonnement cloud récurrent qui grève vos charges fixes — vous investissez une seule fois dans un outil professionnel durable.",
+      },
+    ],
+    modulesSectionTitle: "Fonctionnalités Complètes du Logiciel",
+    modulesSectionSubtitle:
+      "Tous les outils essentiels de votre parapharmacie réunis dans une application rapide et fiable.",
+    modules: [
+      {
+        icon: "📊",
+        title: "Tableau de Bord & Pilotage en Temps Réel",
+        description:
+          "Dès l'ouverture, visualisez la santé de votre parapharmacie en un coup d'œil : chiffre d'affaires du jour et nombre de ventes réalisées, valorisation instantanée du stock au prix de vente, commandes mobiles et WhatsApp en attente de traitement, suivi immédiat des documents non réglés (crédits clients et paiements partiels), et alertes automatiques sur les ruptures de stock et les péremptions proches.",
+      },
+      {
+        icon: "🧾",
+        title: "Caisse POS Rapide & Remises",
+        description:
+          "Encaissement fluide au comptoir avec lecteur code-barres, application rapide de remises par article ou sur le panier global, et gestion des paiements complets, partiels ou à crédit avec impression immédiate du ticket de caisse.",
+      },
+      {
+        icon: "📦",
+        title: "Gestion de Stock, Dépôts & BTI",
+        description:
+          "Suivi précis des quantités disponibles et seuils d'alerte de réapprovisionnement, gestion multi-dépôts et Bons de Transfert Interne (BTI), et contrôle strict des dates de péremption pour réduire les pertes sur les gammes dermocosmétiques, solaires et compléments.",
+      },
+      {
+        icon: "📄",
+        title: "Facturation, Devis & Bons de Livraison (BL)",
+        description:
+          "Création et impression professionnelle de Factures, Devis et Bons de Livraison en quelques secondes, historique complet et recherche instantanée de tous vos documents commerciaux, et conversion rapide d'un devis ou BL en facture définitive.",
+      },
+      {
+        icon: "🚚",
+        title: "Commandes Mobiles & Expéditions",
+        description:
+          "Module dédié pour enregistrer et suivre les commandes à distance (WhatsApp, téléphone, livraison) et suivi des expéditions et livraisons clients jusqu'à l'encaissement final.",
+      },
+      {
+        icon: "👥",
+        title: "Clients, Fournisseurs & Règlements",
+        description:
+          "Base Clients & Règlements (historique d'achats, suivi des soldes débiteurs et encaissement rapide des crédits en cours) et Gestion Fournisseurs (suivi des achats, réceptions de marchandises et règlements laboratoires/grossistes).",
+      },
+      {
+        icon: "🔐",
+        title: "Trésorerie, Bilan 10 ans & Sécurité",
+        description:
+          "Trésorerie & États (suivi clair des entrées, sorties et marges sur la période de votre choix), Bilan sur 10 ans (vision long terme de l'évolution de votre activité pour préparer vos décisions d'investissement), et Admin & Droits (gestion fine des accès utilisateurs : Administrateur, vendeur, caissier pour protéger vos données sensibles).",
+      },
+    ],
+    targetAudienceSection: {
+      title: "À qui s'adresse ParaPro Maroc ?",
+      items: [
+        "Parapharmacies indépendantes souhaitant passer d'une gestion manuelle ou Excel à un outil professionnel rapide.",
+        "Parapharmacies à fort volume / multi-postes ayant besoin de contrôler les accès vendeurs, les crédits clients et les expéditions.",
+        "Nouvelles ouvertures recherchant une solution complète, prête à l'emploi et compatible même avec les configurations PC existantes.",
+      ],
+    },
+    faqs: [
+      {
+        question: "Le logiciel fonctionne-t-il si internet coupe ?",
+        answer:
+          "Oui. ParaPro Maroc est une application desktop locale : votre caisse, vos stocks et vos factures fonctionnent à 100 % sans connexion internet.",
+      },
+      {
+        question: "Puis-je gérer les ventes à crédit et les avances clients ?",
+        answer:
+          "Oui. Le module Clients & Règlements ainsi que le tableau de bord affichent automatiquement le montant déjà versé et le reste à payer pour chaque ticket ou facture.",
+      },
+      {
+        question: "Est-ce que je peux limiter l'accès de mes vendeurs aux chiffres sensibles ?",
+        answer:
+          "Oui. Grâce au module Admin & Droits, vous définissez précisément ce que chaque utilisateur peut voir ou modifier.",
+      },
+      {
+        question: "Proposez-vous l'installation et la formation ?",
+        answer:
+          "Oui, nous vous accompagnons lors de l'installation sur votre poste, la configuration de votre imprimante tickets/factures et la prise en main par votre équipe.",
+      },
+    ],
+    ctaFinal: {
+      title: "Prêt à moderniser la gestion de votre parapharmacie ?",
+      subtitle:
+        "Découvrez ParaPro Maroc en conditions réelles lors d'une démonstration personnalisée de 15 minutes et voyez comment gagner du temps dès le premier jour.",
+      primaryLabel: "Réserver ma démo gratuite",
+      secondaryLabel: "Contacter sur WhatsApp",
+    },
+    pitchCopy: `Parapharmacies au Maroc : modernisez votre gestion avec ParaPro Maroc ! 💊
+✅ Caisse POS rapide, remises, tickets & factures/devis/BL
+✅ Alertes péremption (< 6 mois), multi-dépôts & Bons de Transfert Interne (BTI)
+✅ Commandes WhatsApp / téléphone & suivi des expéditions jusqu'à l'encaissement
+✅ Crédits clients, fournisseurs, trésorerie, bilan 10 ans & droits utilisateurs
+✅ 100 % hors ligne & sans abonnement mensuel récurrent
+📲 Contact WhatsApp : +212 6 58 20 44 41`,
   },
 ];

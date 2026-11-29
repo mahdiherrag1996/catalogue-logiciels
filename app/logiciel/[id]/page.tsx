@@ -22,6 +22,7 @@ import {
   ZoomIn,
   ChevronLeft,
   ChevronRight,
+  Users,
 } from "lucide-react";
 
 function GalleryLightbox({
@@ -175,7 +176,7 @@ function SoftwareDetailContent() {
     `Bonjour, je souhaite demander une démonstration gratuite pour ${software.brandName || software.name}.`
   );
   const whatsappQuoteText = encodeURIComponent(
-    `Bonjour, je souhaite recevoir un devis / une offre adaptée pour ${software.brandName || software.name}.`
+    `Bonjour, je souhaite tester / recevoir une offre pour ${software.brandName || software.name}.`
   );
 
   const handleCopyPitch = async () => {
@@ -286,24 +287,24 @@ function SoftwareDetailContent() {
               {software.primaryCtaLabel || "Demander une démonstration gratuite"}
             </a>
 
-            {software.demoUrl ? (
+            <a
+              href={`https://wa.me/${phone}?text=${whatsappQuoteText}`}
+              target="_blank"
+              rel="noreferrer"
+              className="py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm flex items-center gap-2 transition"
+            >
+              <MessageCircle className="w-4 h-4 text-emerald-400" />
+              {software.secondaryCtaLabel || "Tester sur WhatsApp"}
+            </a>
+
+            {software.demoUrl && (
               <a
                 href={software.demoUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm flex items-center gap-2 transition"
+                className="py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-800 font-semibold text-sm flex items-center gap-2 transition"
               >
-                <ExternalLink className="w-4 h-4 text-cyan-400" />
-                {software.secondaryCtaLabel || "Voir le logiciel en action"}
-              </a>
-            ) : (
-              <a
-                href={`https://wa.me/${phone}?text=${whatsappQuoteText}`}
-                target="_blank"
-                rel="noreferrer"
-                className="py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm flex items-center gap-2 transition"
-              >
-                <MessageCircle className="w-4 h-4 text-emerald-400" /> Contacter sur WhatsApp pour un devis
+                <ExternalLink className="w-4 h-4 text-cyan-600" /> Voir le logiciel en action
               </a>
             )}
 
@@ -483,6 +484,26 @@ function SoftwareDetailContent() {
                 <li key={idx} className="flex items-start gap-2.5 text-sm text-slate-700">
                   <CheckCircle2 className="w-4 h-4 text-violet-600 shrink-0 mt-0.5" />
                   <span>{feat}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {software.targetAudienceSection && (
+          <section className="mb-14 rounded-3xl border border-slate-200/90 bg-slate-50/70 p-6 md:p-10">
+            <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 mb-6 flex items-center gap-2.5">
+              <Users className="w-6 h-6 text-violet-600" />
+              {software.targetAudienceSection.title}
+            </h2>
+            <ul className="space-y-4">
+              {software.targetAudienceSection.items.map((item, idx) => (
+                <li
+                  key={idx}
+                  className="flex items-start gap-3 rounded-2xl bg-white border border-slate-200/80 p-4 shadow-sm text-sm md:text-base text-slate-700 leading-relaxed"
+                >
+                  <CheckCircle2 className="w-5 h-5 text-violet-600 shrink-0 mt-0.5" />
+                  <span>{item}</span>
                 </li>
               ))}
             </ul>
