@@ -42,6 +42,57 @@ export interface TargetAudienceSection {
   items: string[];
 }
 
+export interface LocalizedSoftwareFields {
+  name?: string;
+  brandName?: string;
+  tagline?: string;
+  description?: string;
+  summaryHighlight?: string;
+  category?: string;
+  price?: string;
+  badge?: string;
+  heroBadges?: string[];
+  primaryCtaLabel?: string;
+  secondaryCtaLabel?: string;
+  features?: string[];
+  problemSection?: {
+    title: string;
+    subtitle: string;
+    items: { title: string; description: string }[];
+    transition: string;
+  };
+  pillars?: Pillar[];
+  modulesSectionTitle?: string;
+  modulesSectionSubtitle?: string;
+  modules?: ModuleItem[];
+  targetAudienceSection?: TargetAudienceSection;
+  stepsSection?: {
+    title: string;
+    steps: { number: string; title: string; description: string }[];
+  };
+  comparisonSection?: {
+    title: string;
+    rows: ComparisonRow[];
+  };
+  testimonialsSection?: {
+    title: string;
+    items: TestimonialItem[];
+  };
+  pricingSection?: {
+    title: string;
+    subtitle: string;
+    tiers: PricingTier[];
+  };
+  faqs?: FaqItem[];
+  ctaFinal?: {
+    title: string;
+    subtitle?: string;
+    primaryLabel: string;
+    secondaryLabel: string;
+  };
+  pitchCopy?: string;
+}
+
 export interface Software {
   id: string;
   name: string;
@@ -55,7 +106,6 @@ export interface Software {
   gallery?: string[];
   videoUrl?: string;
   demoUrl?: string;
-  downloadUrl?: string;
   whatsappPhone?: string;
   badge?: string;
   heroBadges?: string[];
@@ -98,6 +148,18 @@ export interface Software {
     secondaryLabel: string;
   };
   pitchCopy?: string;
+  ar?: LocalizedSoftwareFields;
+}
+
+export function getLocalizedSoftware(
+  soft: Software,
+  lang: "fr" | "ar"
+): Software {
+  if (lang === "fr" || !soft.ar) return soft;
+  return {
+    ...soft,
+    ...soft.ar,
+  };
 }
 
 export const softwares: Software[] = [
@@ -118,7 +180,6 @@ export const softwares: Software[] = [
       "/screenshots/opticpro-3.png",
     ],
     demoUrl: "https://opticprodemo.web.app/",
-    downloadUrl: "/downloads/OpticPro-Setup.exe",
     whatsappPhone: "212658204441",
     features: [
       "Routine du Matin (60s) & Chasse aux montures oubliées",
@@ -195,6 +256,45 @@ export const softwares: Software[] = [
           "Éditez vos devis A4, reçus thermiques 80 mm et factures conformes. Gérez les acomptes, facilités de paiement et échéances avec alertes d'impayés, suivez vos charges (magasin et personnel) et imprimez votre bilan financier mensuel ou annuel.",
       },
     ],
+    pricingSection: {
+      title: "Formules de licence OpticPro Maroc",
+      subtitle:
+        "Choisissez la formule adaptée à votre magasin et recevez votre offre personnalisée sur WhatsApp.",
+      tiers: [
+        {
+          name: "Licence Essentielle (1 Poste)",
+          subtitle: "Idéal pour un magasin d'optique individuel",
+          features: [
+            "Dossiers patients, réfraction & simulateur de verres",
+            "Atelier, catalogue verriers & alertes WhatsApp",
+            "Suivi mutuelles, stock, devis A4 & reçus 80 mm",
+          ],
+          ctaLabel: "Demander cette licence",
+        },
+        {
+          name: "Licence Pro + Catalogue Mobile",
+          subtitle: "Tout Essentielle + synchronisation & mobilité",
+          badge: "Recommandé",
+          highlighted: true,
+          features: [
+            "Synchronisation & application mobile dédiée au magasin",
+            "Suivi des expéditions, crédits clients & bilan financier",
+            "Installation assistée & support WhatsApp prioritaire",
+          ],
+          ctaLabel: "Demander cette licence",
+        },
+        {
+          name: "Licence Multi-Magasins",
+          subtitle: "Pour les enseignes avec plusieurs points de vente",
+          features: [
+            "Gestion centralisée de plusieurs magasins",
+            "Suivi des performances, stocks & règlements",
+            "Accompagnement et paramétrage sur-mesure",
+          ],
+          ctaLabel: "Contacter l'équipe",
+        },
+      ],
+    },
     pitchCopy: `Opticiens au Maroc : modernisez votre magasin avec OpticPro Maroc ! 👓
 Fini les carnets papier, les montures oubliées en atelier et les relances manuelles :
 ✅ Dossiers patients, réfraction & simulateur d'épaisseur de verres
@@ -205,6 +305,139 @@ Fini les carnets papier, les montures oubliées en atelier et les relances manue
 ✅ Application mobile dédiée à votre magasin incluse
 🔗 Testez gratuitement la démo en direct ici : https://opticprodemo.web.app/
 📲 Contact WhatsApp : +212 6 58 20 44 41`,
+    ar: {
+      name: "OpticPro Maroc — أوبتيك برو المغرب",
+      tagline:
+        "وفّر الوقت في الاستقبال، وتخلّص من نسيان الطلبات، وأتمت تذكيرات الزبناء عبر واتساب وتتبّع كل درهم محصّل — مصمم 100% خصيصاً للبصريين في المغرب.",
+      description:
+        "OpticPro Maroc : البرنامج الشامل لتسيير وتحديث وزيادة مردودية محل النظارات الخاص بك.",
+      category: "البصريات والتسيير",
+      price: "ترخيص / عرض سعر",
+      badge: "100% مغربي",
+      features: [
+        "روتين الصباح (60 ثانية) وتتبع النظارات الجاهزة المنسية في المحل",
+        "ملفات الزبناء، قياس النظر ومحاكاة سمك العدسات (1.50 إلى 1.74) + وضع العرض للزبون",
+        "الورشة وكتالوج شركات العدسات (Essilor, Indo, Novacel, Hoya) + إشعارات واتساب",
+        "العدسات اللاصقة (30، 90، 180 يوماً) وتنبيهات واتساب 10 أيام قبل النفاد",
+        "تتبع ملفات التعاضديات والتأمين (CNOPS, CNSS, AXA, Wafa, Sanlam, RMA) ومسح الوثائق",
+        "مخزون ذكي، تواريخ الصلاحية، كتالوج هاتف وتتبّع الإرساليات والتوصيل",
+        "عروض أثمان A4، وصولات 80 مم، فوترة ICE، كريدي الزبناء، المصاريف والحصيلة المالية",
+      ],
+      pillars: [
+        {
+          title: "صفر نسيان، صفر خسارة مالية",
+          description:
+            "من أخذ القياس إلى تسليم النظارات، كل ملف متتبّع بدقة. روتين الصباح في 60 ثانية ينبّهك فوراً بالطلبات الجاهزة والمستحقات المنتظرة.",
+        },
+        {
+          title: "أقنع الزبون بسهولة أكبر",
+          description:
+            "اعرض للزبون الفرق البصري الحقيقي لسمك العدسات الرقيقة (1.60، 1.67، 1.74) عبر المحاكي التفاعلي، وفعّل وضع العرض للزبون بنقرة واحدة لإخفاء أسعار الشراء والهوامش.",
+        },
+        {
+          title: "مصمم خصيصاً للسوق المغربي",
+          description:
+            "إدارة متكاملة للتعاضديات والتأمينات (CNOPS, CNSS, AXA, Wafa, Sanlam, RMA)، كتالوج مزودي العدسات في المغرب، فوترة مع ICE، وإرساليات مباشرة عبر واتساب.",
+        },
+        {
+          title: "مزامنة سحابية وتطبيق هاتف للزبناء",
+          description:
+            "بياناتك متاحة بأمان من المحل أو عن بُعد، مع تطبيق هاتف خاص بمحلك لعرض التشكيلات واستقبال طلبات المواعيد.",
+        },
+      ],
+      modulesSectionTitle: "الوحدات الأساسية في OpticPro Maroc",
+      modulesSectionSubtitle:
+        "كل ما يحتاجه محل البصريات في واجهة واحدة واضحة وسريعة.",
+      modules: [
+        {
+          icon: "🌅",
+          title: "روتين الصباح (60 ثانية) وتتبع النظارات المنسية",
+          description:
+            "ابدأ يومك برؤية واضحة: الملفات المستعجلة، النظارات الجاهزة للتسليم، مواعيد الأداء وتذكير ودي بنقرة واحدة للزبناء الذين تأخروا في استلام نظاراتهم.",
+        },
+        {
+          icon: "👓",
+          title: "ملفات الزبناء، قياس النظر ومحاكاة العدسات",
+          description:
+            "حفظ السجل الكامل لكل زبون (القياسات OD/OG، التعاضدية، الإحالات) مع محاكاة بصرية تفاعلية لتوضيح جمالية ورقة العدسات المضغوطة.",
+        },
+        {
+          icon: "🔧",
+          title: "الورشة وكتالوج مزودي العدسات الآلي",
+          description:
+            "تتبّع مراحل التركيب (مطلوب ← استلام العدسات ← قيد التركيب ← جاهز للتسليم) مع إصدار طلبات المزودين وإشعار الزبون عبر واتساب فور الجاهزية.",
+        },
+        {
+          icon: "👁️",
+          title: "العدسات اللاصقة والتذكيرات التلقائية",
+          description:
+            "يحسب البرنامج تلقائياً تاريخ انتهاء العلبة (30، 90، 180 يوماً) ويجهّز رسالة واتساب مخصصة قبل 10 أيام لضمان تجديد الزبون من محلك.",
+        },
+        {
+          icon: "🏥",
+          title: "تتبع التعاضديات وأرشفة الوثائق",
+          description:
+            "متابعة حالة كل ملف تعويض ومقارنة المبالغ المنتظرة بالمحصّلة، مع مسح وحفظ الوصفة الطبية، البطاقة الوطنية، عرض الثمن وشهادات العدسات.",
+        },
+        {
+          icon: "🕶️",
+          title: "المخزون الذكي والتوصيل",
+          description:
+            "مراقبة الكميات، تنبيهات انخفاض المخزون وتواريخ الصلاحية، نشر الإطارات على كتالوج الهاتف، وتتبع الإرساليات عبر التاكسي أو البريد أو الموزعين.",
+        },
+        {
+          icon: "💳",
+          title: "الفوترة المرنة، كريدي الزبناء والحصيلة المالية",
+          description:
+            "طباعة عروض الأثمان A4 والوصولات الحرارية 80 مم والفواتير، تتبع التسبيقات والدفعات المؤجلة، المصاريف والحصيلة الشهرية والسنوية.",
+        },
+      ],
+      pricingSection: {
+        title: "صيغ ترخيص OpticPro Maroc",
+        subtitle:
+          "اختر الصيغة المناسبة لمحلك واحصل على عرض مخصص عبر واتساب.",
+        tiers: [
+          {
+            name: "الترخيص الأساسي (جهاز واحد)",
+            subtitle: "مثالي لمحل بصريات مستقل",
+            features: [
+              "ملفات الزبناء، قياس النظر ومحاكاة العدسات",
+              "الورشة، كتالوج العدسات وتنبيهات واتساب",
+              "تتبع التعاضديات، المخزون، عروض A4 ووصولات 80 مم",
+            ],
+            ctaLabel: "طلب هذا الترخيص",
+          },
+          {
+            name: "الترخيص الاحترافي + كتالوج الهاتف",
+            subtitle: "يشمل الأساسي + المزامنة وتطبيق المحل",
+            badge: "الأكثر طلباً",
+            highlighted: true,
+            features: [
+              "مزامنة وتطبيق هاتف مخصص لمحلك",
+              "تتبع الإرساليات، كريدي الزبناء والحصيلة المالية",
+              "تثبيت مرفق ودعم أولوي عبر واتساب",
+            ],
+            ctaLabel: "طلب هذا الترخيص",
+          },
+          {
+            name: "ترخيص متعدد المحلات",
+            subtitle: "للعلامات التي تتوفر على عدة فروع",
+            features: [
+              "إدارة مركزية لعدة محلات بصريات",
+              "تتبع الأداء والمخزون والمداخيل",
+              "مواكبة وإعداد مخصص حسب الطلب",
+            ],
+            ctaLabel: "التواصل مع الفريق",
+          },
+        ],
+      },
+      ctaFinal: {
+        title: "هل أنت مستعد لتطوير تسيير محل النظارات الخاص بك؟",
+        subtitle: "جرّب OpticPro Maroc مباشرة أو اطلب عرضاً توضيحياً مجانياً.",
+        primaryLabel: "طلب عرض تجريبي مجاني",
+        secondaryLabel: "تواصل عبر واتساب",
+      },
+    },
   },
   {
     id: "autoloc-mobile",
@@ -232,7 +465,6 @@ Fini les carnets papier, les montures oubliées en atelier et les relances manue
       "/screenshots/autoloc-4.png",
     ],
     demoUrl: "https://locationauto-demo-naxe.vercel.app/",
-    downloadUrl: "/downloads/AutoLoc-Setup.exe",
     whatsappPhone: "212658204441",
     features: [
       "Planning visuel & anti-conflits de réservation",
@@ -242,7 +474,8 @@ Fini les carnets papier, les montures oubliées en atelier et les relances manue
       "Suivi instantané des radars, liste noire & connexion WhatsApp / Aéroport",
     ],
     problemSection: {
-      title: "Gérer une agence de location ne devrait pas être un casse-tête quotidien",
+      title:
+        "Gérer une agence de location ne devrait pas être un casse-tête quotidien",
       subtitle: "Vous reconnaissez-vous dans ces situations ?",
       items: [
         {
@@ -400,7 +633,8 @@ Fini les carnets papier, les montures oubliées en atelier et les relances manue
     },
     pricingSection: {
       title: "Une solution adaptée à la taille de votre flotte",
-      subtitle: "Pas de frais cachés. Démarrez sereinement et évoluez à votre rythme.",
+      subtitle:
+        "Pas de frais cachés. Démarrez sereinement et évoluez à votre rythme.",
       tiers: [
         {
           name: "Pack Démarrage (1 à 10 véhicules)",
@@ -475,6 +709,180 @@ Fini les carnets papier, les montures oubliées en atelier et les relances manue
 ✅ Fonctionne 100 % hors-ligne & en ligne + connexion WhatsApp / Aéroport
 🔗 Testez le logiciel en action ici : https://locationauto-demo-naxe.vercel.app/
 📲 Contact WhatsApp : +212 6 58 20 44 41`,
+    ar: {
+      name: "LocationAuto — لوكاسيون أوتو",
+      brandName: "LocationAuto",
+      tagline:
+        "وداعاً للدفاتر الورقية وملفات Excel المعقدة ونسيان الضمانات. نظّم جدول الحجوزات، وأنشئ العقود في 30 ثانية وتتبّع الربحية الحقيقية لكل سيارة حتى بدون اتصال بالإنترنت.",
+      description:
+        "سيّر وكالة كراء السيارات الخاصة بك بدون توتر وبأعلى مردودية.",
+      category: "كراء السيارات",
+      price: "من 1 إلى +30 سيارة",
+      badge: "البرنامج رقم 1 لوكالات كراء السيارات",
+      heroBadges: [
+        "تثبيت سريع في 15 دقيقة",
+        "يعمل 100% بدون إنترنت ومع الإنترنت",
+        "لا يتطلب خبرة تقنية مسبقة",
+      ],
+      primaryCtaLabel: "طلب عرض تجريبي مجاني",
+      secondaryCtaLabel: "تجربة البرنامج مباشرة",
+      features: [
+        "تخطيط مرئي ومنع تضارب الحجوزات تلقائياً",
+        "إصدار العقود والوثائق في 30 ثانية",
+        "إدارة آمنة للضمانات (Cautions) وحالة السيارة بالصور",
+        "حساب الربحية الحقيقية لكل سيارة (ROI) وتنبيهات الصيانة",
+        "تحديد سائق مخالفات الرادار فوراً، القائمة السوداء وربط واتساب والمطار",
+      ],
+      problemSection: {
+        title: "تسيير وكالة كراء السيارات لا يجب أن يكون عبئاً يومياً",
+        subtitle: "هل تواجه هذه المواقف في وكالتك؟",
+        items: [
+          {
+            title: "ضياع الوقت عند التسليم",
+            description:
+              "إعادة كتابة بيانات رخصة السياقة والبطاقة الوطنية يدوياً بينما ينتظر الزبون في المطار أو الوكالة.",
+          },
+          {
+            title: "نسيان الضمانات والنزاعات",
+            description:
+              "عدم التأكد من إرجاع الضمانة أو ضياع أثر شيك الضمان أو غياب صور توثق حالة السيارة عند الانطلاق.",
+          },
+          {
+            title: "غموض حول الأرباح الحقيقية",
+            description:
+              "تحصيل مبالغ الكراء دون معرفة كم تكلّفك كل سيارة فعلياً من زيوت، إطارات، تأمين وإصلاحات.",
+          },
+          {
+            title: "مخالفات الرادار المتأخرة",
+            description:
+              "التوصل بمخالفة بعد أسابيع والبحث طويلاً لمعرفة من كان يقود السيارة في ذلك التاريخ والساعة.",
+          },
+        ],
+        transition:
+          "مع LocationAuto، استعد السيطرة الكاملة على وكالتك ابتداءً من اليوم.",
+      },
+      modulesSectionTitle: "كل ما تحتاجه وكالتك في برنامج واحد",
+      modulesSectionSubtitle:
+        "مصمم بالتعاون مع مسيّري وكالات كراء السيارات ليلائم واقع العمل الميداني.",
+      modules: [
+        {
+          icon: "📅",
+          title: "تخطيط مرئي ومنع تضارب الحجوزات",
+          description:
+            "شاهد بنظرة واحدة السيارات المتاحة، المؤجرة، المحجوزة أو في الصيانة، مع منع الحجز المزدوج تلقائياً.",
+        },
+        {
+          icon: "⚡",
+          title: "عقود ووثائق جاهزة في 30 ثانية",
+          description:
+            "سجّل بيانات الزبون مرة واحدة (البطاقة الوطنية، الجواز، الرخصة) واطبع عقداً احترافياً جاهزاً للتوقيع في ثوانٍ.",
+        },
+        {
+          icon: "🛡️",
+          title: "إدارة الضمانات وحالة السيارة بالصور",
+          description:
+            "تتبّع كل ضمانة (نقداً، شيك، بطاقة) مع تنبيهات الاسترجاع وتوثيق حالة السيارة بالصور عند الذهاب والعودة.",
+        },
+        {
+          icon: "📈",
+          title: "الربحية الحقيقية لكل سيارة (ROI)",
+          description:
+            "تتبّع بدقة مداخيل ومصاريف كل سيارة (القرض، التأمين، الصيانة، الغسيل) لمعرفة السيارات الأكثر ربحية.",
+        },
+        {
+          icon: "🔧",
+          title: "تنبيهات الصيانة ووثائق السيارة",
+          description:
+            "لا تنسَ موعد تغيير الزيت، الفحص التقني أو تجديد التأمين بفضل التنبيهات التلقائية حسب الكيلومتراج والتاريخ.",
+        },
+        {
+          icon: "🚨",
+          title: "التعرف الفوري على مخالفات الرادار",
+          description:
+            "أدخل تاريخ وساعة المخالفة ليجد البرنامج فوراً العقد والسائق المعني ويجهز وثيقة التبرير.",
+        },
+        {
+          icon: "📱",
+          title: "ربط واتساب ومتابعة تسليم المطار",
+          description:
+            "أرسل عروض الأثمان والعقود وتذكيرات الإرجاع عبر واتساب ونظّم تسليمات المطار بسهولة.",
+        },
+        {
+          icon: "🔒",
+          title: "القائمة السوداء والمراقبة الداخلية",
+          description:
+            "تنبيه تلقائي عند إنشاء عقد لزبون لديه سجل تأخير أو عدم أداء، مع سجل كامل لحركات الصندوق.",
+        },
+      ],
+      pricingSection: {
+        title: "باقات تناسب حجم أسطول سياراتك",
+        subtitle: "بدون مصاريف خفية؛ ابدأ بثقة وتوسّع حسب نمو وكالتك.",
+        tiers: [
+          {
+            name: "باقة الانطلاقة (1 إلى 10 سيارات)",
+            subtitle: "مثالية لتأسيس وتنظيم الوكالة",
+            features: [
+              "تخطيط كامل وعقود غير محدودة",
+              "إدارة الزبناء، الضمانات والمدفوعات",
+              "تنبيهات الصيانة والتأمين",
+            ],
+            ctaLabel: "طلب التسعير",
+          },
+          {
+            name: "باقة النمو (11 إلى 30 سيارة)",
+            subtitle: "تشمل باقة الانطلاقة +",
+            badge: "الأكثر اختياراً",
+            highlighted: true,
+            features: [
+              "حاسبة الربحية (ROI) لكل سيارة",
+              "تعدد المستخدمين مع تحديد الصلاحيات",
+              "وحدة المخالفات والرادار + القائمة السوداء",
+              "إرسال واتساب تلقائي ودعم أولوي",
+            ],
+            ctaLabel: "طلب التسعير",
+          },
+          {
+            name: "باقة الأساطيل وتعدد الوكالات (+30 سيارة)",
+            subtitle: "تشمل باقة النمو +",
+            features: [
+              "تسيير مركزي لعدة فروع ووكالات",
+              "بوابة حجز وتطبيق مرافق للميدان",
+              "مواكبة وإعداد مخصص حسب الطلب",
+            ],
+            ctaLabel: "التواصل مع الفريق",
+          },
+        ],
+      },
+      faqs: [
+        {
+          question: "هل يعمل البرنامج إذا انقطع اتصال الإنترنت؟",
+          answer:
+            "نعم، صُمم LocationAuto ليعمل بسلاسة تامة حتى أثناء انقطاع الإنترنت؛ يمكنك إنشاء العقود والتحصيل والاطلاع على التخطيط بدون أي توقف.",
+        },
+        {
+          question: "هل يمكن تخصيص العقد بشعار وشروط وكالتي؟",
+          answer:
+            "بالتأكيد، تُطبع العقود والفواتير وعروض الأثمان بشعار وكالتك ومعطياتها وشروط الكراء الخاصة بك.",
+        },
+        {
+          question: "هل البرنامج سهل الاستخدام للموظفين؟",
+          answer:
+            "نعم، الواجهة واضحة وبسيطة وتكفي 15 دقيقة من الشرح ليصبح فريقك قادراً على العمل باستقلالية.",
+        },
+        {
+          question: "هل بيانات الزبناء والحسابات محمية؟",
+          answer:
+            "نعم، بياناتك ملك لك بالكامل وتستفيد من نسخ احتياطية منتظمة لحمايتها من الضياع.",
+        },
+      ],
+      ctaFinal: {
+        title: "هل أنت مستعد للارتقاء بوكالة كراء السيارات؟",
+        subtitle:
+          "اكتشف كيف يوفّر لك LocationAuto ساعات أسبوعياً ويؤمّن مداخيلك.",
+        primaryLabel: "احجز عرضك التجريبي المجاني الآن",
+        secondaryLabel: "تحدث معنا على واتساب",
+      },
+    },
   },
   {
     id: "visa-agency",
@@ -577,17 +985,20 @@ Fini les carnets papier, les montures oubliées en atelier et les relances manue
     ],
     faqs: [
       {
-        question: "Le logiciel fonctionne-t-il si la connexion internet est instable ou coupée ?",
+        question:
+          "Le logiciel fonctionne-t-il si la connexion internet est instable ou coupée ?",
         answer:
           "Oui. VisaPro est pensé pour garder vos données accessibles en local et synchroniser les opérations lorsque la connexion est disponible, afin de ne pas bloquer le travail de l'agence.",
       },
       {
-        question: "Peut-on suivre facilement les clients qui paient en plusieurs fois ?",
+        question:
+          "Peut-on suivre facilement les clients qui paient en plusieurs fois ?",
         answer:
           "Oui. Chaque dossier affiche clairement le montant global, l'avance réglée et le reste à payer, avec un filtre dédié aux soldes impayés pour relancer au bon moment.",
       },
       {
-        question: "Est-il adapté aux agences qui traitent plusieurs destinations et types de visa ?",
+        question:
+          "Est-il adapté aux agences qui traitent plusieurs destinations et types de visa ?",
         answer:
           "Oui. Vous pouvez gérer les demandes selon la destination, le type de visa, le statut d'avancement, la date de rendez-vous et le résultat final du dossier.",
       },
@@ -610,6 +1021,127 @@ Fini les carnets papier, les montures oubliées en atelier et les relances manue
 ✅ Fonctionne même sans connexion internet avec synchronisation automatique
 🔗 Testez la démo en action ici : https://visa-agency-demo-euq83wfwm-mahdiherrag-8563.vercel.app/
 📲 Contact WhatsApp : +212 6 58 20 44 41`,
+    ar: {
+      name: "VisaPro Maroc — فيزا برو المغرب",
+      tagline:
+        "من أول استفسار إلى الحصول على التأشيرة، يجمع VisaPro ملفات الزبناء، مواعيد القنصليات، المدفوعات والفواتير، الشركاء، ملفات PDF ومتابعة الفريق في أداة واحدة واضحة ومنظمة.",
+      description:
+        "اجمع تسيير وكالة التأشيرات في المغرب في برنامج واحد سريع وموثوق",
+      summaryHighlight:
+        "الخلاصة بنظرة واحدة: وداعاً للجداول المبعثرة وتضييع الوقت في ترتيب الوثائق القنصلية؛ وكالتك تحافظ على رؤية واضحة لكل ملف ولكل دفعة مالية.",
+      category: "وكالات الفيزا",
+      price: "ترخيص / عرض سعر",
+      badge: "100% مغربي",
+      features: [
+        "الملفات والزبناء: تتبّع حسب الوجهة ونوع التأشيرة (سياحة، أعمال، دراسة، عمل، تجمع عائلي)",
+        "الوثائق، OCR وPDF: قراءة جواز السفر، دمج وضغط وتقسيم ملفات PDF متعددة الصفحات",
+        "المحاسبة والفواتير: حساب تلقائي للمبلغ الإجمالي، التسبيقات، الباقي غير المؤدى وطباعة الفواتير",
+        "تخطيط المواعيد وواتساب: عرض واضح لمواعيد القنصلية والتذكيرات عبر واتساب",
+        "الشركاء وCRM: متابعة المترجمين، الفنادق، الطيران، عمولات الوسطاء وبروتوكول ما بعد الرفض",
+        "القيادة والأداء: لوحة تحكم حسب الوجهة، المستحقات ونشاط كل موظف",
+      ],
+      pillars: [
+        {
+          title: "تسيير متكامل من الألف إلى الياء",
+          description:
+            "جمع هوية الزبون، جواز السفر، الوجهة، نوع الفيزا، مراحل الملف والوثائق المرفقة في مكان واحد.",
+        },
+        {
+          title: "عمل سلس حتى بدون إنترنت",
+          description:
+            "واصل إدخال والاطلاع على الملفات محلياً، ثم زامن البيانات تلقائياً عند عودة الشبكة.",
+        },
+        {
+          title: "تتبع مالي دقيق",
+          description:
+            "اعرف فوراً المبلغ الإجمالي، التسبيق المدفوع والباقي المستحق مع طباعة فواتير جاهزة.",
+        },
+        {
+          title: "ربح الوقت في تجهيز الجوازات وملفات PDF",
+          description:
+            "استخرج بيانات الجواز بسرعة، وادمج أو قسّم ملفات PDF ورتّب كل وثيقة داخل ملف الزبون.",
+        },
+        {
+          title: "مواكبة الزبون حتى النهاية",
+          description:
+            "تتبّع المواعيد، أرسل تذكيرات سريعة على واتساب، وحضّر المقابلات القنصلية.",
+        },
+      ],
+      modulesSectionTitle: "الوحدات الأساسية في VisaPro Maroc",
+      modulesSectionSubtitle: "تنظيم شامل لكل مراحل معالجة ملفات التأشيرة.",
+      modules: [
+        {
+          icon: "📁",
+          title: "الملفات والزبناء",
+          description:
+            "تتبع حسب الوجهة ونوع الفيزا (سياحة، أعمال، دراسة، عمل، تجمع عائلي) وحالة التقدم.",
+          benefit: "صفر ملفات منسية والوصول للمعلومة في ثوانٍ",
+        },
+        {
+          icon: "🛂",
+          title: "الوثائق، OCR وPDF",
+          description:
+            "قراءة بيانات جواز السفر، دمج وضغط وتقسيم ملفات PDF وترتيبها تلقائياً في ملف الزبون.",
+          benefit: "توفير كبير للوقت وملفات مطابقة لمتطلبات القنصليات",
+        },
+        {
+          icon: "💳",
+          title: "المحاسبة والفواتير",
+          description:
+            "حساب تلقائي للإجمالي والتسبيقات والباقي غير المؤدى وطباعة الفواتير.",
+          benefit: "تحكم أفضل في السيولة ومستحقات الزبناء",
+        },
+        {
+          icon: "📅",
+          title: "تخطيط المواعيد وواتساب",
+          description:
+            "رؤية واضحة لمواعيد القنصلية وتنبيه المواعيد القريبة وإرسال تذكيرات عبر واتساب.",
+          benefit: "تقليل النسيان وتواصل سلس مع الزبناء",
+        },
+        {
+          icon: "🤝",
+          title: "الشركاء وCRM",
+          description:
+            "متابعة المترجمين، الفنادق، الطيران، عمولات الوسطاء ومتابعة الزبناء المحتملين.",
+          benefit: "رؤية شاملة للمردودية وكسب ثقة الزبناء",
+        },
+        {
+          icon: "📊",
+          title: "القيادة والأداء",
+          description:
+            "لوحة قيادة تعرض حجم الملفات حسب الوجهة، المستحقات ونشاط كل موظف.",
+          benefit: "قرارات سريعة مبنية على أرقام دقيقة",
+        },
+      ],
+      faqs: [
+        {
+          question: "هل يعمل البرنامج إذا كان الإنترنت ضعيفاً أو منقطعاً؟",
+          answer:
+            "نعم، VisaPro يحفظ بياناتك محلياً لتواصل العمل بدون توقف ويزامن العمليات عند توفر الاتصال.",
+        },
+        {
+          question: "هل يمكن تتبع الزبناء الذين يدفعون على دفعات؟",
+          answer:
+            "نعم، يعرض كل ملف المبلغ الإجمالي والتسبيق والباقي مع تصفية خاصة بالملفات غير الخالصة.",
+        },
+        {
+          question:
+            "هل يناسب الوكالات التي تعالج وجهات وأنواع تأشيرات متعددة؟",
+          answer:
+            "نعم، يمكنك تصنيف ومتابعة الملفات حسب كل دولة ونوع الفيزا وحالة الملف وتاريخ الموعد.",
+        },
+        {
+          question: "كيف يتم تعلّم البرنامج من طرف فريق الوكالة؟",
+          answer:
+            "الواجهة مقسمة بوضوح إلى أقسام (لوحة القيادة، الملفات، المواعيد، المحاسبة، الشركاء، أدوات PDF) ليسهل اعتمادها بسرعة.",
+        },
+      ],
+      ctaFinal: {
+        title: "هل أنت مستعد لتنظيم وكالة التأشيرات الخاصة بك؟",
+        primaryLabel: "طلب عرض تجريبي مخصص",
+        secondaryLabel: "الحصول على عرض يناسب وكالتك",
+      },
+    },
   },
   {
     id: "parapro-suite",
@@ -631,7 +1163,6 @@ Fini les carnets papier, les montures oubliées en atelier et les relances manue
       "/screenshots/parapro-3.png",
     ],
     demoUrl: "https://parapro-maroc.web.app",
-    downloadUrl: "/downloads/ParaPro-Setup.exe",
     whatsappPhone: "212658204441",
     features: [
       "Tableau de Bord & Pilotage en Temps Réel (CA jour, stock, commandes WhatsApp, crédits & alertes péremption)",
@@ -730,7 +1261,8 @@ Fini les carnets papier, les montures oubliées en atelier et les relances manue
           "Oui. Le module Clients & Règlements ainsi que le tableau de bord affichent automatiquement le montant déjà versé et le reste à payer pour chaque ticket ou facture.",
       },
       {
-        question: "Est-ce que je peux limiter l'accès de mes vendeurs aux chiffres sensibles ?",
+        question:
+          "Est-ce que je peux limiter l'accès de mes vendeurs aux chiffres sensibles ?",
         answer:
           "Oui. Grâce au module Admin & Droits, vous définissez précisément ce que chaque utilisateur peut voir ou modifier.",
       },
@@ -754,5 +1286,378 @@ Fini les carnets papier, les montures oubliées en atelier et les relances manue
 ✅ Crédits clients, fournisseurs, trésorerie, bilan 10 ans & droits utilisateurs
 ✅ 100 % hors ligne & sans abonnement mensuel récurrent
 📲 Contact WhatsApp : +212 6 58 20 44 41`,
+    ar: {
+      name: "ParaPro Maroc — بارابرو المغرب",
+      brandName: "ParaPro Maroc",
+      tagline:
+        "سيّر صندوق البيع POS، راقب تواريخ الصلاحية، أدر طلبات واتساب وتتبّع الخزينة في الوقت الفعلي — 100% بدون إنترنت، سريع وعملي.",
+      description:
+        "ParaPro Maroc : برنامج التسيير الشامل المصمم لشبه الصيدليات في المغرب.",
+      category: "نقاط البيع",
+      price: "بدون اشتراك شهري",
+      badge: "100% بدون إنترنت ومغربي",
+      primaryCtaLabel: "طلب عرض تجريبي مجاني",
+      secondaryCtaLabel: "التواصل عبر واتساب",
+      features: [
+        "لوحة القيادة في الوقت الفعلي (رقم المعاملات اليومي، المخزون، طلبات واتساب، الكريدي وتنبيهات الصلاحية)",
+        "صندوق بيع POS سريع وتخفيضات (قارئ الباركود، الدفع الكلي أو الجزئي أو بالكريدي وطباعة الوصل)",
+        "إدارة المخزون، المستودعات وBTI (حدود إعادة الطلب وتواريخ الصلاحية القريبة أقل من 6 أشهر)",
+        "الفواتير، عروض الأثمان وسندات التسليم (BL) مع التحويل السريع إلى فاتورة نهائية",
+        "طلبات الهاتف والتوصيل (واتساب، الهاتف والتوصيل حتى التحصيل النهائي)",
+        "الزبناء، الموردون، الخزينة، حصيلة 10 سنوات وصلاحيات المستخدمين",
+      ],
+      pillars: [
+        {
+          title: "صفر انقطاع، 100% محلي",
+          description:
+            "يعمل البرنامج دون الحاجة للإنترنت؛ حتى عند انقطاع الشبكة يستمر الصندوق في البيع وتبقى بياناتك محفوظة بأمان.",
+        },
+        {
+          title: "صفر خسارة في التواريخ القريبة",
+          description:
+            "بفضل التنبيهات التلقائية لانتهاء الصلاحية (< 6 أشهر)، يمكنك تصريف المنتجات الحساسة قبل انتهاء صلاحيتها.",
+        },
+        {
+          title: "مرتبط بالواقع وبواتساب",
+          description:
+            "اجمع الطلبات الواردة عبر الهاتف أو واتساب وتابع الزبناء والمستحقات بنقرة واحدة.",
+        },
+        {
+          title: "مردودية فورية",
+          description:
+            "استثمر في أداة مهنية متينة ومستقرة تساعدك على ضبط الهامش والمخزون يومياً.",
+        },
+      ],
+      modulesSectionTitle: "الوظائف الكاملة للبرنامج",
+      modulesSectionSubtitle:
+        "جميع أدوات تسيير شبه الصيدلية في تطبيق واحد سريع وموثوق.",
+      modules: [
+        {
+          icon: "📊",
+          title: "لوحة القيادة والمتابعة الفورية",
+          description:
+            "شاهد فور الفتح رقم المعاملات اليومي، قيمة المخزون، طلبات واتساب المعلقة، الكريدي وتنبيهات النفاد والصلاحية.",
+        },
+        {
+          icon: "🧾",
+          title: "صندوق بيع POS سريع وتخفيضات",
+          description:
+            "بيع سلس بقارئ الباركود مع إمكانية التخفيض على المنتج أو السلة والدفع الكلي أو الجزئي أو بالكريدي وطباعة الوصل.",
+        },
+        {
+          icon: "📦",
+          title: "إدارة المخزون، المستودعات وBTI",
+          description:
+            "تتبع دقيق للكميات وتنبيهات إعادة التزويد وتعدد المستودعات ومراقبة تواريخ انتهاء الصلاحية.",
+        },
+        {
+          icon: "📄",
+          title: "الفواتير، عروض الأثمان وسندات التسليم",
+          description:
+            "إنشاء وطباعة الفواتير وعروض الأثمان وBL في ثوانٍ مع إمكانية تحويلها إلى فاتورة نهائية.",
+        },
+        {
+          icon: "🚚",
+          title: "الطلبات عن بُعد والتوصيل",
+          description:
+            "تنظيم ومتابعة الطلبات الواردة عبر واتساب والهاتف وحالة التوصيل حتى التحصيل النهائي.",
+        },
+        {
+          icon: "👥",
+          title: "الزبناء، الموردون والأداءات",
+          description:
+            "قاعدة بيانات الزبناء وتتبع الديون والتحصيل السريع، مع إدارة الموردين والمختبرات.",
+        },
+        {
+          icon: "🔐",
+          title: "الخزينة، حصيلة 10 سنوات والصلاحيات",
+          description:
+            "متابعة المداخيل والمصاريف والهوامش، حصيلة 10 سنوات، وتحديد صلاحيات البائعين والمحاسبين.",
+        },
+      ],
+      targetAudienceSection: {
+        title: "لمن صُمم ParaPro Maroc؟",
+        items: [
+          "شبه الصيدليات المستقلة الراغبة في الانتقال من التسيير اليدوي أو Excel إلى نظام احترافي سريع.",
+          "شبه الصيدليات ذات الحجم الكبير أو متعددة الأجهزة التي تحتاج لضبط صلاحيات البائعين والكريدي.",
+          "المشاريع الجديدة التي تبحث عن حل متكامل جاهز للعمل ومتوافق مع أجهزة الحاسوب المتوفرة.",
+        ],
+      },
+      faqs: [
+        {
+          question: "هل يعمل البرنامج إذا انقطع الإنترنت؟",
+          answer:
+            "نعم، ParaPro Maroc تطبيق سطح مكتب محلي يعمل بنسبة 100% بدون اتصال بالإنترنت.",
+        },
+        {
+          question: "هل يمكن إدارة البيع بالكريدي والتسبيقات؟",
+          answer:
+            "نعم، تعرض وحدة الزبناء ولوحة القيادة تلقائياً المبلغ المدفوع والباقي على كل وصل أو فاتورة.",
+        },
+        {
+          question:
+            "هل يمكن تقييد وصول البائعين للأرقام الحساسة؟",
+          answer:
+            "نعم، بفضل وحدة الإدارة والصلاحيات يمكنك تحديد ما يمكن لكل مستخدم رؤيته أو تعديله.",
+        },
+        {
+          question: "هل توفرون التثبيت والتكوين؟",
+          answer:
+            "نعم، نواكبك في التثبيت على حاسوبك وإعداد طابعة الوصولات والفواتير وتدريب فريقك.",
+        },
+      ],
+      ctaFinal: {
+        title: "هل أنت مستعد لتحديث تسيير شبه الصيدلية الخاصة بك؟",
+        subtitle:
+          "اكتشف ParaPro Maroc في عرض توضيحي مخصص لمدة 15 دقيقة.",
+        primaryLabel: "احجز عرضك التجريبي المجاني",
+        secondaryLabel: "تواصل عبر واتساب",
+      },
+    },
+  },
+  {
+    id: "paralocation-maroc",
+    name: "ParaLocation Maroc",
+    brandName: "ParaLocation Maroc",
+    tagline:
+      "Pilotez votre parc d'équipements médicaux, automatisez vos contrats et suivez votre rentabilité en temps réel, même sans connexion Internet.",
+    description:
+      "ParaLocation Maroc — Le logiciel de gestion dédié à la location de matériel médical",
+    summaryHighlight:
+      "Conçu spécialement pour les parapharmacies, les revendeurs d'équipements médicaux et les sociétés de location au Maroc, ParaLocation Maroc remplace les registres papier et les fichiers Excel complexes par une interface moderne, rapide et intuitive. De l'entrée en stock d'un lit médicalisé jusqu'au calcul de son retour sur investissement, gardez le contrôle total sur votre activité.",
+    category: "Matériel Médical",
+    price: "Licence / Devis",
+    badge: "100% Hors-Ligne & Maroc",
+    primaryCtaLabel: "Demander une démonstration gratuite",
+    secondaryCtaLabel: "Contacter sur WhatsApp",
+    image: "/screenshots/paralocation-1.png",
+    gallery: [
+      "/screenshots/paralocation-1.png",
+      "/screenshots/paralocation-2.png",
+      "/screenshots/paralocation-3.png",
+    ],
+    whatsappPhone: "212658204441",
+    features: [
+      "Gestion Complète du Parc Matériel : catalogue pré-configuré (lits médicalisés, concentrateurs d'oxygène, fauteuils roulants, matelas anti-escarres, tire-laits, etc.), articles personnalisés, état en temps réel (Disponible, En location, En maintenance), lots/références, photos et historique complet",
+      "Contrats de Location Automatisés : calcul automatique de la durée et du montant total selon le tarif journalier, génération instantanée et impression d'un contrat officiel prêt à signer (preneur, articles légaux, dépôt de garantie, conditions générales)",
+      "Caisse, Facturation & Suivi des Impayés : règlements en Totalité, Partiel (avance/acompte) ou Crédit, calcul automatique du reste à payer par contrat et factures professionnelles personnalisées (logo, coordonnées)",
+      "Alertes de Retard & Tableaux de Bord Financiers : détection automatique des équipements non restitués à la date prévue avec numéro du client pour relance rapide, chiffre d'affaires, bénéfice net et ROI par équipement et global",
+      "100 % Hors-Ligne & Personnalisable : fonctionnement local sur Windows sans connexion Internet permanente et personnalisation complète de l'en-tête des documents (logo, parapharmacie, adresse, téléphone, email)",
+    ],
+    pillars: [
+      {
+        title: "Gestion Complète du Parc Matériel",
+        description:
+          "Catalogue pré-configuré (lits médicalisés, concentrateurs d'oxygène, fauteuils roulants, matelas anti-escarres, tire-laits, etc.) avec ajout d'articles personnalisés, suivi de l'état en temps réel (Disponible, En location, En maintenance), numéros de lot/références, photos et historique complet des locations par équipement.",
+      },
+      {
+        title: "Contrats de Location Automatisés",
+        description:
+          "Calcul automatique de la durée et du montant total selon le tarif journalier de l'équipement, avec génération instantanée et impression d'un contrat de location officiel prêt à signer incluant les informations du preneur, les articles légaux, le dépôt de garantie et les conditions générales.",
+      },
+      {
+        title: "Caisse, Facturation & Suivi des Impayés",
+        description:
+          "Gestion souple des règlements en Totalité, Partiel (avance/acompte) ou Crédit, calcul automatique du reste à payer par contrat et impression de factures professionnelles personnalisées avec votre logo et vos coordonnées.",
+      },
+      {
+        title: "Alertes de Retard & Tableaux de Bord Financiers",
+        description:
+          "Détection automatique des équipements non restitués à la date prévue avec affichage direct du numéro de téléphone du client pour une relance rapide, ainsi que le calcul dynamique du chiffre d'affaires, du bénéfice net et du ROI (Retour sur Investissement) par équipement et pour l'ensemble de l'entreprise.",
+      },
+      {
+        title: "100 % Hors-Ligne & Personnalisable",
+        description:
+          "Fonctionne localement sur Windows sans dépendre d'une connexion Internet permanente pour garder vos données sécurisées sur votre poste, avec personnalisation complète de l'en-tête de vos documents (logo, nom de la parapharmacie, adresse, téléphone, email).",
+      },
+    ],
+    modulesSectionTitle: "Fonctionnalités Clés de ParaLocation Maroc",
+    modulesSectionSubtitle:
+      "De l'entrée en stock d'un lit médicalisé jusqu'au calcul de son retour sur investissement, gardez le contrôle total sur votre activité.",
+    modules: [
+      {
+        icon: "🛏️",
+        title: "Gestion Complète du Parc Matériel",
+        description:
+          "Catalogue pré-configuré (lits médicalisés, concentrateurs d'oxygène, fauteuils roulants, matelas anti-escarres, tire-laits, etc.) avec ajout d'articles personnalisés, suivi de l'état en temps réel (Disponible, En location, En maintenance), gestion des numéros de lot/références, ajout de photos et historique complet des locations par équipement.",
+      },
+      {
+        icon: "📄",
+        title: "Contrats de Location Automatisés",
+        description:
+          "Calcul automatique de la durée et du montant total selon le tarif journalier de l'équipement, et génération instantanée et impression d'un contrat de location officiel prêt à signer (incluant les informations du preneur, les articles légaux, le dépôt de garantie et les conditions générales).",
+      },
+      {
+        icon: "💳",
+        title: "Caisse, Facturation & Suivi des Impayés",
+        description:
+          "Gestion souple des règlements : paiement en Totalité, Partiel (avance/acompte) ou Crédit, avec calcul automatique du reste à payer par contrat et impression de factures professionnelles personnalisées avec votre logo et vos coordonnées.",
+      },
+      {
+        icon: "⏰",
+        title: "Alertes de Retard & Tableaux de Bord Financiers",
+        description:
+          "Détection automatique des équipements non restitués à la date prévue avec affichage direct du numéro de téléphone du client pour une relance rapide, et calcul dynamique du chiffre d'affaires, du bénéfice net et du ROI (Retour sur Investissement) par équipement et pour l'ensemble de l'entreprise.",
+      },
+      {
+        icon: "💻",
+        title: "100 % Hors-Ligne & Personnalisable",
+        description:
+          "Fonctionne localement sur Windows sans dépendre d'une connexion Internet permanente (vos données restent sécurisées sur votre poste) et offre une personnalisation complète de l'en-tête de vos documents (logo, nom de la parapharmacie, adresse, téléphone, email).",
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "Le logiciel fonctionne-t-il sans connexion Internet permanente ?",
+        answer:
+          "Oui. ParaLocation Maroc fonctionne localement sur Windows sans dépendre d'une connexion Internet permanente, et vos données restent sécurisées sur votre poste.",
+      },
+      {
+        question:
+          "Peut-on suivre l'état exact de chaque matériel et son historique ?",
+        answer:
+          "Oui. Vous disposez d'un catalogue pré-configuré (lits médicalisés, concentrateurs d'oxygène, fauteuils roulants, matelas anti-escarres, tire-laits, etc.), de l'ajout d'articles personnalisés, du suivi en temps réel (Disponible, En location, En maintenance), des lots/références, des photos et de l'historique complet par équipement.",
+      },
+      {
+        question:
+          "Comment sont gérés les contrats, les paiements partiels et les retards ?",
+        answer:
+          "La durée et le montant total sont calculés automatiquement selon le tarif journalier pour imprimer un contrat prêt à signer (preneur, articles légaux, dépôt de garantie, conditions générales). Les règlements peuvent être enregistrés en Totalité, Partiel (avance/acompte) ou Crédit avec calcul automatique du reste à payer, et les retards de restitution affichent directement le numéro du client pour relance.",
+      },
+      {
+        question:
+          "Peut-on suivre le ROI et personnaliser les documents imprimés ?",
+        answer:
+          "Oui. Le tableau de bord calcule dynamiquement le chiffre d'affaires, le bénéfice net et le ROI par équipement et pour l'entreprise, et l'en-tête de vos documents est entièrement personnalisable (logo, nom de la parapharmacie, adresse, téléphone, email).",
+      },
+    ],
+    ctaFinal: {
+      title: "Prêt à structurer votre activité de location de matériel médical ?",
+      subtitle:
+        "Demandez une démonstration personnalisée sur WhatsApp et découvrez ParaLocation Maroc en action.",
+      primaryLabel: "Demander une démonstration gratuite",
+      secondaryLabel: "Contacter sur WhatsApp",
+    },
+    pitchCopy: `Parapharmacies & location de matériel médical au Maroc : pilotez votre parc avec ParaLocation Maroc ! 🏥
+✅ Parc matériel complet (lits médicalisés, concentrateurs d'oxygène, fauteuils roulants, matelas anti-escarres, tire-laits...) + lots, photos & historique
+✅ Contrats de location automatisés (durée, tarif journalier, dépôt de garantie, conditions générales) prêts à imprimer
+✅ Caisse, factures personnalisées & suivi des règlements (Totalité, Partiel, Crédit + reste à payer)
+✅ Alertes de retard avec téléphone client + calcul dynamique du CA, bénéfice net & ROI
+✅ 100 % hors-ligne sur Windows & en-tête de documents personnalisable
+📲 Contact WhatsApp : +212 6 58 20 44 41`,
+    ar: {
+      name: "ParaLocation Maroc — بارا لوكاسيون المغرب",
+      brandName: "ParaLocation Maroc",
+      tagline:
+        "سيّر أسطول المعدات الطبية، وأتمت عقود الكراء وتتبّع الربحية في الوقت الفعلي حتى بدون اتصال بالإنترنت.",
+      description:
+        "ParaLocation Maroc — البرنامج المتخصص في تسيير كراء المعدات الطبية",
+      summaryHighlight:
+        "صُمم خصيصاً لشبه الصيدليات وموزعي المعدات الطبية وشركات الكراء في المغرب ليحل محل السجلات الورقية وملفات Excel المعقدة بواجهة عصرية وسريعة؛ من إدخال سرير طبي في المخزون إلى حساب العائد على الاستثمار (ROI).",
+      category: "المعدات الطبية",
+      price: "ترخيص / عرض سعر",
+      badge: "100% بدون إنترنت ومغربي",
+      primaryCtaLabel: "طلب عرض تجريبي مجاني",
+      secondaryCtaLabel: "التواصل عبر واتساب",
+      features: [
+        "إدارة شاملة لأسطول المعدات: كتالوج جاهز (أسرة طبية، مولدات الأكسجين، كراسٍ متحركة، مراتب مضادة للتقرح، مضخات الحليب وغيرها)، إضافة مواد مخصصة، تتبع الحالة (متاح، مؤجر، في الصيانة)، أرقام الدفعات والصور والسجل الكامل",
+        "عقود كراء مؤتمتة: حساب تلقائي للمدة والمبلغ الإجمالي حسب السعر اليومي، وإصدار وطباعة عقد كراء رسمي جاهز للتوقيع (بيانات المستأجر، البنود القانونية، مبلغ الضمان والشروط العامة)",
+        "الصندوق، الفوترة ومتابعة المستحقات: إدارة مرنة للأداء (كلي، جزئي/تسبيق أو كريدي)، حساب تلقائي للباقي وطباعة فواتير احترافية بشعارك ومعطياتك",
+        "تنبيهات التأخير ولوحات القيادة المالية: رصد تلقائي للمعدات غير المرجعة في الموعد مع إظهار رقم هاتف الزبون للتذكير السريع، وحساب رقم المعاملات وصافي الربح والعائد على الاستثمار (ROI) لكل معدة وللمنشأة",
+        "100% بدون إنترنت وقابل للتخصيص: يعمل محلياً على Windows دون الحاجة لاتصال دائم بالإنترنت مع حفظ البيانات على جهازك، وتخصيص كامل لرأس الوثائق (الشعار، اسم شبه الصيدلية، العنوان، الهاتف، البريد الإلكتروني)",
+      ],
+      pillars: [
+        {
+          title: "إدارة شاملة لأسطول المعدات",
+          description:
+            "كتالوج جاهز (أسرة طبية، مولدات الأكسجين، كراسٍ متحركة، مراتب مضادة للتقرح، مضخات الحليب وغيرها) مع إضافة مواد مخصصة وتتبع الحالة في الوقت الفعلي (متاح، مؤجر، في الصيانة) والدفعات/المراجع والصور وسجل الكراء لكل معدة.",
+        },
+        {
+          title: "عقود كراء مؤتمتة",
+          description:
+            "حساب تلقائي للمدة والمبلغ الإجمالي حسب السعر اليومي وإصدار وطباعة عقد كراء رسمي جاهز للتوقيع يشمل بيانات المستأجر والبنود القانونية ومبلغ الضمان والشروط العامة.",
+        },
+        {
+          title: "الصندوق، الفوترة ومتابعة المستحقات",
+          description:
+            "إدارة مرنة للأداء (كلي، جزئي/تسبيق أو كريدي) مع حساب تلقائي للباقي غير المؤدى وطباعة فواتير احترافية بشعارك ومعطياتك.",
+        },
+        {
+          title: "تنبيهات التأخير ولوحات القيادة المالية",
+          description:
+            "رصد تلقائي للمعدات غير المرجعة في الموعد المحدد مع إظهار رقم هاتف الزبون للتذكير الفوري، وحساب ديناميكي لرقم المعاملات وصافي الربح والعائد على الاستثمار (ROI) لكل معدة وللمنشأة ككل.",
+        },
+        {
+          title: "100% بدون إنترنت وقابل للتخصيص",
+          description:
+            "يعمل محلياً على Windows دون الاعتماد على اتصال إنترنت دائم مع بقاء بياناتك محفوظة على جهازك، وتخصيص كامل لرأس الوثائق (الشعار، اسم شبه الصيدلية، العنوان، الهاتف، البريد الإلكتروني).",
+        },
+      ],
+      modulesSectionTitle: "الوظائف الأساسية في ParaLocation Maroc",
+      modulesSectionSubtitle:
+        "من إدخال سرير طبي في المخزون إلى حساب العائد على الاستثمار، تحكم كامل في نشاطك.",
+      modules: [
+        {
+          icon: "🛏️",
+          title: "إدارة شاملة لأسطول المعدات",
+          description:
+            "كتالوج جاهز (أسرة طبية، مولدات الأكسجين، كراسٍ متحركة، مراتب مضادة للتقرح، مضخات الحليب وغيرها)، إضافة مواد مخصصة، تتبع الحالة (متاح، مؤجر، في الصيانة)، أرقام الدفعات/المراجع، الصور والسجل الكامل لكل معدة.",
+        },
+        {
+          icon: "📄",
+          title: "عقود كراء مؤتمتة",
+          description:
+            "حساب تلقائي للمدة والمبلغ الإجمالي حسب السعر اليومي وإصدار وطباعة عقد كراء رسمي جاهز للتوقيع (بيانات المستأجر، البنود القانونية، مبلغ الضمان والشروط العامة).",
+        },
+        {
+          icon: "💳",
+          title: "الصندوق، الفوترة ومتابعة المستحقات",
+          description:
+            "إدارة مرنة للأداء (كلي، جزئي/تسبيق أو كريدي)، حساب تلقائي للباقي وطباعة فواتير احترافية بشعارك ومعطياتك.",
+        },
+        {
+          icon: "⏰",
+          title: "تنبيهات التأخير ولوحات القيادة المالية",
+          description:
+            "رصد تلقائي للمعدات غير المرجعة في الموعد مع إظهار رقم هاتف الزبون للتذكير السريع، وحساب رقم المعاملات وصافي الربح والعائد على الاستثمار (ROI) لكل معدة وللمنشأة.",
+        },
+        {
+          icon: "💻",
+          title: "100% بدون إنترنت وقابل للتخصيص",
+          description:
+            "يعمل محلياً على Windows دون اتصال إنترنت دائم مع حفظ البيانات على جهازك، وتخصيص كامل لرأس الوثائق (الشعار، اسم شبه الصيدلية، العنوان، الهاتف، البريد الإلكتروني).",
+        },
+      ],
+      faqs: [
+        {
+          question: "هل يعمل البرنامج بدون اتصال إنترنت دائم؟",
+          answer:
+            "نعم، يعمل ParaLocation Maroc محلياً على Windows دون الحاجة لاتصال إنترنت دائم، وتبقى بياناتك محفوظة على جهازك.",
+        },
+        {
+          question: "هل يمكن تتبع حالة كل معدة وسجل كرائها؟",
+          answer:
+            "نعم، يتضمن كتالوجاً جاهزاً (أسرة طبية، مولدات الأكسجين، كراسٍ متحركة، مراتب مضادة للتقرح، مضخات الحليب وغيرها) وإضافة مواد مخصصة وتتبّع الحالة (متاح، مؤجر، في الصيانة) والدفعات والصور وسجل الكراء.",
+        },
+        {
+          question: "كيف تُدار العقود والأداءات الجزئية والتأخيرات؟",
+          answer:
+            "يُحسب المبلغ والمدة تلقائياً حسب السعر اليومي لطباعة عقد جاهز للتوقيع، ويمكن تسجيل الأداء كلياً أو جزئياً أو كريدي مع حساب الباقي وإظهار رقم الزبون عند التأخر.",
+        },
+        {
+          question: "هل يمكن تتبع العائد على الاستثمار وتخصيص الوثائق؟",
+          answer:
+            "نعم، يعرض البرنامج رقم المعاملات وصافي الربح وROI لكل معدة وللمنشأة، ويتيح تخصيص رأس الوثائق بالكامل (الشعار، اسم شبه الصيدلية، العنوان، الهاتف، البريد الإلكتروني).",
+        },
+      ],
+      ctaFinal: {
+        title: "هل أنت مستعد لتنظيم نشاط كراء المعدات الطبية؟",
+        subtitle:
+          "اطلب عرضاً توضيحياً مخصصاً عبر واتساب واكتشف ParaLocation Maroc.",
+        primaryLabel: "طلب عرض تجريبي مجاني",
+        secondaryLabel: "تواصل عبر واتساب",
+      },
+    },
   },
 ];

@@ -1,664 +1,512 @@
 "use client";
 
 import React, { useState, useEffect, Suspense } from "react";
-import { useParams } from "next/navigation";
 import Link from "next/link";
-import { softwares } from "../../../data/softwares";
+import { useParams } from "next/navigation";
+import { softwares, getLocalizedSoftware } from "../../../data/softwares";
+import { useLanguage } from "../../../context/LanguageContext";
 import {
   ArrowLeft,
   CheckCircle2,
-  Download,
-  ExternalLink,
   MessageCircle,
-  ShieldCheck,
-  Copy,
-  Check,
+  ExternalLink,
   Sparkles,
-  HelpCircle,
-  XCircle,
-  Quote,
-  Car,
   X,
   ZoomIn,
-  ChevronLeft,
-  ChevronRight,
-  Users,
+  ChevronDown,
+  Languages,
+  Copy,
+  Check,
+  Terminal,
 } from "lucide-react";
 
-function GalleryLightbox({
-  images,
-  activeIndex,
-  title,
-  onClose,
-  onSelectIndex,
-}: {
-  images: string[];
-  activeIndex: number | null;
-  title: string;
-  onClose: () => void;
-  onSelectIndex: (idx: number) => void;
-}) {
-  useEffect(() => {
-    if (activeIndex === null) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight" && images.length > 1) {
-        onSelectIndex((activeIndex + 1) % images.length);
-      }
-      if (e.key === "ArrowLeft" && images.length > 1) {
-        onSelectIndex((activeIndex - 1 + images.length) % images.length);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeIndex, images.length, onClose, onSelectIndex]);
+const WHATSAPP_NUMBER = "212658204441";
 
-  if (activeIndex === null || !images[activeIndex]) return null;
-
-  return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-[100] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 md:p-8"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${title} capture ${activeIndex + 1}`}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="relative max-w-5xl w-full rounded-2xl bg-slate-900 border border-slate-700/80 shadow-2xl overflow-hidden"
-      >
-        <div className="flex items-center justify-between px-4 py-3 bg-slate-900/95 border-b border-slate-800">
-          <span className="text-xs md:text-sm font-medium text-slate-200 truncate">
-            {title} — Image {activeIndex + 1} / {images.length}
-          </span>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fermer l'image"
-            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <div className="relative bg-slate-950 flex items-center justify-center p-3 md:p-6 max-h-[82vh]">
-          {images.length > 1 && (
-            <button
-              type="button"
-              onClick={() =>
-                onSelectIndex((activeIndex - 1 + images.length) % images.length)
-              }
-              aria-label="Image précédente"
-              className="absolute left-3 md:left-5 p-2.5 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white border border-slate-700 transition"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-          )}
-
-          <img
-            src={images[activeIndex]}
-            alt={`${title} capture ${activeIndex + 1}`}
-            className="max-w-full max-h-[75vh] object-contain rounded-lg"
-          />
-
-          {images.length > 1 && (
-            <button
-              type="button"
-              onClick={() => onSelectIndex((activeIndex + 1) % images.length)}
-              aria-label="Image suivante"
-              className="absolute right-3 md:right-5 p-2.5 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white border border-slate-700 transition"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function GalleryImageCard({
-  src,
-  alt,
-  onClick,
-}: {
-  src: string;
-  alt: string;
-  onClick: () => void;
-}) {
-  const [failed, setFailed] = useState(false);
-
-  if (failed) return null;
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      title="Cliquer pour agrandir"
-      className="group relative text-left rounded-2xl overflow-hidden border border-slate-200/90 bg-white shadow-sm cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-violet-500"
-    >
-      <img
-        src={src}
-        alt={alt}
-        onError={() => setFailed(true)}
-        className="w-full h-52 object-cover object-top group-hover:scale-105 transition-transform duration-300"
-      />
-      <span className="absolute bottom-3 right-3 px-2.5 py-1.5 rounded-lg bg-slate-900/75 text-white text-[11px] font-medium flex items-center gap-1 backdrop-blur-sm">
-        <ZoomIn className="w-3.5 h-3.5" /> Agrandir
-      </span>
-    </button>
-  );
-}
+const DETAIL_UI = {
+  fr: {
+    brandSub: "STUDIO",
+    backHome: "Catalogue",
+    navCompare: "Comparatif",
+    navFeatures: "Fonctionnalités",
+    navModules: "Modules",
+    navPricing: "Tarifs",
+    navFaq: "FAQ",
+    requestDemo: "Demander une démo",
+    notFoundTitle: "Logiciel introuvable",
+    notFoundDesc: "Ce logiciel n'existe pas ou a été déplacé.",
+    backToCatalog: "Retour au catalogue",
+    liveDemo: "Tester la démo en ligne",
+    whatsappDemo: "Discuter sur WhatsApp",
+    copyPitch: "Copier le pitch",
+    pitchCopied: "Pitch copié !",
+    galleryTitle: "Aperçus de l'interface",
+    zoomHint: "Cliquer pour agrandir",
+    closeLabel: "Fermer l'image",
+    highlightsTitle: "Points clés inclus",
+    pillarsTitle: "Pourquoi choisir cette solution ?",
+    modulesTitle: "Modules & fonctionnalités détaillés",
+    modulesSubtitle: "Une architecture pensée pour gagner du temps au quotidien.",
+    pricingTitle: "Formules & licences",
+    pricingSubtitle: "Recevez une proposition adaptée à votre activité sur WhatsApp.",
+    faqTitle: "Questions fréquentes",
+    defaultCtaTitle: "Prêt à démarrer avec cette solution ?",
+    defaultCtaSubtitle: "Échangez directement sur WhatsApp pour une démo ou un devis.",
+    defaultPrimaryCta: "Demander une démonstration",
+    defaultSecondaryCta: "Contacter sur WhatsApp",
+  },
+  ar: {
+    brandSub: "ستوديو",
+    backHome: "الكتالوج",
+    navCompare: "مقارنة",
+    navFeatures: "المزايا",
+    navModules: "الوحدات",
+    navPricing: "الباقات",
+    navFaq: "الأسئلة",
+    requestDemo: "طلب عرض تجريبي",
+    notFoundTitle: "البرنامج غير موجود",
+    notFoundDesc: "هذا البرنامج غير متوفر أو تم نقله.",
+    backToCatalog: "العودة إلى الكتالوج",
+    liveDemo: "تجربة العرض المباشر",
+    whatsappDemo: "تواصل عبر واتساب",
+    copyPitch: "نسخ نص التعريف",
+    pitchCopied: "تم النسخ!",
+    galleryTitle: "صور من واجهة البرنامج",
+    zoomHint: "اضغط للتكبير",
+    closeLabel: "إغلاق الصورة",
+    highlightsTitle: "أبرز المزايا المتوفرة",
+    pillarsTitle: "لماذا تختار هذا الحل؟",
+    modulesTitle: "الوحدات والوظائف التفصيلية",
+    modulesSubtitle: "تصميم عملي لتسريع العمل اليومي وتقليل الأخطاء.",
+    pricingTitle: "الصيغ والتراخيص",
+    pricingSubtitle: "تواصل معنا عبر واتساب للحصول على العرض المناسب لنشاطك.",
+    faqTitle: "الأسئلة الشائعة",
+    defaultCtaTitle: "هل أنت مستعد للبدء بهذا البرنامج؟",
+    defaultCtaSubtitle: "تواصل مباشرة عبر واتساب لطلب عرض تجريبي أو تسعير.",
+    defaultPrimaryCta: "طلب عرض تجريبي",
+    defaultSecondaryCta: "تواصل عبر واتساب",
+  },
+} as const;
 
 function SoftwareDetailContent() {
   const params = useParams<{ id: string }>();
+  const id = params?.id || "";
+  const { lang, setLang, isRtl } = useLanguage();
+  const t = DETAIL_UI[lang];
+
+  const rawSoftware =
+    softwares.find((s) => s.id === id) || softwares[0] || null;
+  const soft = rawSoftware ? getLocalizedSoftware(rawSoftware, lang) : null;
+
+  const [zoomedImg, setZoomedImg] = useState<string | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [copied, setCopied] = useState(false);
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const software = softwares.find((s) => s.id === params.id);
+  useEffect(() => {
+    if (!zoomedImg) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoomedImg(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [zoomedImg]);
 
-  if (!software) {
+  if (!rawSoftware || !soft || rawSoftware.id !== id) {
     return (
-      <div className="min-h-screen bg-white text-slate-900 flex flex-col items-center justify-center p-6 text-center">
-        <h1 className="text-2xl font-bold mb-3">Logiciel introuvable</h1>
+      <div
+        dir={isRtl ? "rtl" : "ltr"}
+        className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center"
+      >
+        <h1 className="text-2xl font-bold text-slate-900 mb-2">
+          {t.notFoundTitle}
+        </h1>
+        <p className="text-slate-600 mb-6">{t.notFoundDesc}</p>
         <Link
           href="/"
-          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 text-white text-sm font-semibold"
+          className="px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 text-white font-semibold text-sm"
         >
-          Retour au catalogue
+          {t.backToCatalog}
         </Link>
       </div>
     );
   }
 
-  const phone = software.whatsappPhone || "212658204441";
-  const whatsappDemoText = encodeURIComponent(
-    `Bonjour, je souhaite demander une démonstration gratuite pour ${software.brandName || software.name}.`
-  );
-  const whatsappQuoteText = encodeURIComponent(
-    `Bonjour, je souhaite tester / recevoir une offre pour ${software.brandName || software.name}.`
-  );
-
-  const handleCopyPitch = async () => {
-    if (!software.pitchCopy) return;
-    await navigator.clipboard.writeText(software.pitchCopy);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const hasBenefitsTable = software.modules?.some((m) => Boolean(m.benefit));
-  const galleryImages =
-    software.gallery && software.gallery.length > 0
-      ? software.gallery
-      : software.image
-      ? [software.image]
+  const phone = soft.whatsappPhone || WHATSAPP_NUMBER;
+  const images =
+    soft.gallery && soft.gallery.length > 0
+      ? soft.gallery
+      : soft.image
+      ? [soft.image]
       : [];
 
+  const defaultWaMessage =
+    lang === "ar"
+      ? `السلام عليكم، أرغب في طلب عرض تجريبي أو معلومات حول برنامج : ${soft.name}`
+      : `Bonjour, je souhaite obtenir une démo ou des informations sur : ${soft.name}`;
+
+  const handleCopyPitch = async () => {
+    const textToCopy = soft.pitchCopy || `${soft.name} — ${soft.tagline}`;
+    try {
+      await navigator.clipboard.writeText(textToCopy);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const modulesHeading = soft.modulesSectionTitle || t.modulesTitle;
+  const modulesSub = soft.modulesSectionSubtitle || t.modulesSubtitle;
+  const ctaTitle = soft.ctaFinal?.title || t.defaultCtaTitle;
+  const ctaSubtitle = soft.ctaFinal?.subtitle || t.defaultCtaSubtitle;
+  const primaryCtaText = soft.ctaFinal?.primaryLabel || t.defaultPrimaryCta;
+  const secondaryCtaText =
+    soft.ctaFinal?.secondaryLabel || t.defaultSecondaryCta;
+
   return (
-    <div className="min-h-screen relative bg-white text-slate-900 selection:bg-violet-500/20 selection:text-violet-900">
-      <div className="fixed inset-0 bg-grid-pattern pointer-events-none z-0" />
-      <div className="fixed top-[-15%] left-1/2 -translate-x-1/2 w-[950px] h-[500px] bg-gradient-to-tr from-blue-500/15 via-violet-500/20 to-fuchsia-400/15 blur-[130px] rounded-full pointer-events-none z-0" />
-
-      <GalleryLightbox
-        images={galleryImages}
-        activeIndex={lightboxIndex}
-        title={software.brandName || software.name}
-        onClose={() => setLightboxIndex(null)}
-        onSelectIndex={(idx) => setLightboxIndex(idx)}
-      />
-
-      <header className="sticky top-4 z-50 px-4 pt-4">
-        <nav className="max-w-5xl mx-auto h-14 px-5 rounded-full bg-white/85 backdrop-blur-xl border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.06)] flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-violet-600 transition"
-              title="Retour au catalogue"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Catalogue</span>
-            </Link>
-            <span className="text-slate-300">|</span>
-            <div className="flex items-center gap-2 font-extrabold tracking-tight text-slate-900 text-base">
-              <Car className="w-4 h-4 text-violet-600" />
-              <span>{software.brandName || software.name}</span>
+    <div
+      dir={isRtl ? "rtl" : "ltr"}
+      className={`min-h-screen bg-white text-slate-900 ${
+        isRtl ? "text-right" : "text-left"
+      }`}
+    >
+      {zoomedImg && (
+        <div
+          onClick={() => setZoomedImg(null)}
+          className="fixed inset-0 z-[100] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-5xl w-full rounded-2xl bg-slate-900 border border-slate-700 overflow-hidden"
+          >
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800">
+              <span className="text-sm font-medium text-slate-200">
+                {soft.name}
+              </span>
+              <button
+                type="button"
+                onClick={() => setZoomedImg(null)}
+                aria-label={t.closeLabel}
+                className="p-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-4 bg-slate-950 flex items-center justify-center max-h-[82vh]">
+              <img
+                src={zoomedImg}
+                alt={soft.name}
+                className="max-w-full max-h-[75vh] object-contain rounded-lg"
+              />
             </div>
           </div>
+        </div>
+      )}
 
-          <div className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
-            <a href="#fonctionnalites" className="hover:text-violet-600 transition">
-              Fonctionnalités
-            </a>
-            <a href="#avantages" className="hover:text-violet-600 transition">
-              Avantages
-            </a>
-            {software.pricingSection && (
-              <a href="#tarifs" className="hover:text-violet-600 transition">
-                Tarifs
-              </a>
-            )}
-            {software.faqs && software.faqs.length > 0 && (
-              <a href="#faq" className="hover:text-violet-600 transition">
-                FAQ
-              </a>
-            )}
+      <header className="sticky top-4 z-50 px-4">
+        <nav className="max-w-5xl mx-auto h-14 px-4 sm:px-5 rounded-full bg-white/85 backdrop-blur-xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3 shrink-0">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-700 hover:text-violet-600 transition"
+            >
+              <ArrowLeft className={`w-4 h-4 ${isRtl ? "rotate-180" : ""}`} />
+              <span>{t.backHome}</span>
+            </Link>
+            <span className="text-slate-300">|</span>
+            <Link href="/" className="flex items-center gap-1.5">
+              <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-blue-600 to-violet-600 flex items-center justify-center">
+                <Terminal className="w-3.5 h-3.5 text-white" />
+              </div>
+              <span className="font-bold text-sm text-slate-900">
+                DEV<span className="text-violet-600">{t.brandSub}</span>
+              </span>
+            </Link>
           </div>
 
-          <a
-            href={`https://wa.me/${phone}?text=${whatsappDemoText}`}
-            target="_blank"
-            rel="noreferrer"
-            className="text-xs font-semibold bg-gradient-to-r from-blue-600 to-violet-600 text-white px-4 py-2 rounded-full hover:opacity-95 transition shadow-sm"
-          >
-            Demander une démo
-          </a>
+          <div className="hidden md:flex items-center gap-5 text-xs sm:text-sm font-medium text-slate-600">
+            <a href="#fonctionnalites" className="hover:text-violet-600">
+              {t.navFeatures}
+            </a>
+            {soft.modules && soft.modules.length > 0 && (
+              <a href="#modules" className="hover:text-violet-600">
+                {t.navModules}
+              </a>
+            )}
+            {soft.pricingSection && (
+              <a href="#tarifs" className="hover:text-violet-600">
+                {t.navPricing}
+              </a>
+            )}
+            {soft.faqs && soft.faqs.length > 0 && (
+              <a href="#faq" className="hover:text-violet-600">
+                {t.navFaq}
+              </a>
+            )}
+            <Link href="/comparatif" className="hover:text-violet-600">
+              {t.navCompare}
+            </Link>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setLang(lang === "fr" ? "ar" : "fr")}
+              className="text-xs font-bold px-3 py-2 rounded-full bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-800 transition flex items-center gap-1.5"
+            >
+              <Languages className="w-3.5 h-3.5 text-violet-600" />
+              <span>{lang === "fr" ? "العربية" : "FR"}</span>
+            </button>
+
+            <a
+              href={`https://wa.me/${phone}?text=${encodeURIComponent(defaultWaMessage)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="text-xs font-semibold bg-gradient-to-r from-blue-600 to-violet-600 text-white px-3.5 py-2 rounded-full hover:opacity-95 transition"
+            >
+              {t.requestDemo}
+            </a>
+          </div>
         </nav>
       </header>
 
-      <div className="relative z-10 max-w-5xl mx-auto px-6 py-10">
-        <div className="rounded-3xl border border-slate-200/90 bg-white/95 backdrop-blur-xl p-6 md:p-12 shadow-[0_10px_40px_-15px_rgba(15,23,42,0.08)] mb-12">
-          <div className="flex flex-wrap items-center gap-2.5 mb-5">
-            {software.badge && (
-              <span className="text-xs font-bold px-3.5 py-1.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200">
-                ★ {software.badge}
+      <main className="max-w-5xl mx-auto px-6 pt-12 pb-24 space-y-20">
+        <section className="space-y-6">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+              {soft.category}
+            </span>
+            {soft.badge && (
+              <span className="text-xs font-bold px-3 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-200">
+                ★ {soft.badge}
               </span>
             )}
-            <span className="text-xs font-bold uppercase px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-              {software.category}
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+              {soft.price}
             </span>
           </div>
 
-          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-slate-900 mb-5 leading-tight">
-            {software.description}
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
+            {soft.name}
           </h1>
 
-          <p className="text-base md:text-lg text-slate-600 mb-8 leading-relaxed">
-            {software.tagline}
+          <p className="text-lg font-semibold text-violet-700">
+            {soft.description}
           </p>
 
-          <div className="flex flex-wrap items-center gap-4 mb-8">
+          <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-4xl">
+            {soft.tagline}
+          </p>
+
+          {soft.summaryHighlight && (
+            <div className="rounded-2xl bg-violet-50/70 border border-violet-200/80 p-4 text-sm text-slate-700 leading-relaxed">
+              {soft.summaryHighlight}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             <a
-              href={`https://wa.me/${phone}?text=${whatsappDemoText}`}
+              href={`https://wa.me/${phone}?text=${encodeURIComponent(defaultWaMessage)}`}
               target="_blank"
               rel="noreferrer"
-              className="py-3.5 px-6 rounded-2xl bg-gradient-to-r from-blue-600 to-violet-600 hover:opacity-95 text-white font-semibold text-sm flex items-center gap-2 shadow-md shadow-violet-500/25 transition"
+              className="px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 text-white font-semibold text-sm inline-flex items-center gap-2 shadow-md shadow-violet-500/20 hover:opacity-95 transition"
             >
-              <Sparkles className="w-4 h-4" />
-              {software.primaryCtaLabel || "Demander une démonstration gratuite"}
+              <MessageCircle className="w-4 h-4" />
+              <span>{t.whatsappDemo}</span>
             </a>
 
-            <a
-              href={`https://wa.me/${phone}?text=${whatsappQuoteText}`}
-              target="_blank"
-              rel="noreferrer"
-              className="py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm flex items-center gap-2 transition"
-            >
-              <MessageCircle className="w-4 h-4 text-emerald-400" />
-              {software.secondaryCtaLabel || "Tester sur WhatsApp"}
-            </a>
-
-            {software.demoUrl && (
+            {soft.demoUrl && (
               <a
-                href={software.demoUrl}
+                href={soft.demoUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-800 font-semibold text-sm flex items-center gap-2 transition"
+                className="px-5 py-3 rounded-xl bg-slate-900 text-white font-semibold text-sm inline-flex items-center gap-2 hover:bg-slate-800 transition"
               >
-                <ExternalLink className="w-4 h-4 text-cyan-600" /> Voir le logiciel en action
+                <ExternalLink className="w-4 h-4" />
+                <span>{t.liveDemo}</span>
               </a>
             )}
 
-            {software.downloadUrl && (
-              <a
-                href={software.downloadUrl}
-                download
-                className="py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-800 font-semibold text-sm flex items-center gap-2 transition"
+            {soft.pitchCopy && (
+              <button
+                type="button"
+                onClick={handleCopyPitch}
+                className="px-4 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm inline-flex items-center gap-2 transition"
               >
-                <Download className="w-4 h-4 text-blue-600" /> Installateur
-              </a>
+                {copied ? (
+                  <>
+                    <Check className="w-4 h-4 text-emerald-600" />
+                    <span>{t.pitchCopied}</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4 text-violet-600" />
+                    <span>{t.copyPitch}</span>
+                  </>
+                )}
+              </button>
             )}
           </div>
+        </section>
 
-          {software.heroBadges && software.heroBadges.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-5 border-t border-slate-100 text-xs md:text-sm font-semibold text-slate-700">
-              {software.heroBadges.map((item, idx) => (
-                <span key={idx} className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  {item}
-                </span>
-              ))}
-            </div>
-          )}
-
-          {software.summaryHighlight && (
-            <div className="mt-6 rounded-2xl bg-gradient-to-r from-blue-50/80 to-violet-50/80 border border-violet-200/70 p-4 text-sm text-slate-700 leading-relaxed">
-              {software.summaryHighlight}
-            </div>
-          )}
-        </div>
-
-        {galleryImages.length > 0 && (
-          <section className="mb-14">
-            <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 mb-6">
-              Aperçu de l&apos;interface {software.brandName || software.name}
+        {images.length > 0 && (
+          <section className="space-y-4">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+              {t.galleryTitle}
             </h2>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {galleryImages.map((src, idx) => (
-                <GalleryImageCard
-                  key={idx}
-                  src={src}
-                  alt={`${software.name} capture ${idx + 1}`}
-                  onClick={() => setLightboxIndex(idx)}
-                />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {software.problemSection && (
-          <section className="mb-14 rounded-3xl border border-slate-200/90 bg-slate-50/70 p-6 md:p-10">
-            <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 mb-2">
-              {software.problemSection.title}
-            </h2>
-            <p className="text-sm md:text-base text-slate-600 mb-6">
-              {software.problemSection.subtitle}
-            </p>
-
-            <div className="grid md:grid-cols-2 gap-5 mb-6">
-              {software.problemSection.items.map((item, idx) => (
+              {images.map((imgSrc, i) => (
                 <div
-                  key={idx}
-                  className="rounded-2xl bg-white border border-rose-200/70 p-5 shadow-sm"
+                  key={i}
+                  onClick={() => setZoomedImg(imgSrc)}
+                  className="group relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 h-52 cursor-zoom-in shadow-xs"
                 >
-                  <div className="flex items-start gap-3">
-                    <XCircle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
-                    <div>
-                      <h3 className="font-bold text-slate-900 text-base mb-1">
-                        {item.title}
-                      </h3>
-                      <p className="text-sm text-slate-600 leading-relaxed">
-                        {item.description}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="rounded-2xl bg-gradient-to-r from-blue-600 to-violet-600 text-white px-6 py-4 text-sm md:text-base font-semibold text-center shadow-sm">
-              {software.problemSection.transition}
-            </div>
-          </section>
-        )}
-
-        {software.pillars && software.pillars.length > 0 && (
-          <section id="avantages" className="mb-14">
-            <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 mb-6">
-              Pourquoi choisir {software.brandName || software.name} ?
-            </h2>
-            <div className="grid md:grid-cols-2 gap-6">
-              {software.pillars.map((pillar, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-2xl border border-slate-200/90 bg-white/90 p-6 shadow-sm"
-                >
-                  <div className="flex items-center gap-2.5 mb-2.5">
-                    <CheckCircle2 className="w-5 h-5 text-violet-600 shrink-0" />
-                    <h3 className="font-bold text-slate-900 text-lg">{pillar.title}</h3>
-                  </div>
-                  <p className="text-sm text-slate-600 leading-relaxed">{pillar.description}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {software.modules && software.modules.length > 0 ? (
-          <section id="fonctionnalites" className="mb-14">
-            <div className="mb-6">
-              <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 mb-2">
-                {software.modulesSectionTitle ||
-                  (hasBenefitsTable
-                    ? "Fonctionnalités Clés par Pôle d'Activité"
-                    : "Modules clés")}
-              </h2>
-              {software.modulesSectionSubtitle && (
-                <p className="text-sm md:text-base text-slate-600">
-                  {software.modulesSectionSubtitle}
-                </p>
-              )}
-            </div>
-
-            {hasBenefitsTable ? (
-              <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-600">
-                        <th className="py-4 px-5">Pôle Métier</th>
-                        <th className="py-4 px-5">Ce que {software.name} fait</th>
-                        <th className="py-4 px-5">Bénéfice au quotidien</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200/70 text-sm">
-                      {software.modules.map((mod, idx) => (
-                        <tr key={idx} className="hover:bg-slate-50/70 transition">
-                          <td className="py-4 px-5 font-bold text-slate-900 whitespace-nowrap align-top">
-                            <span className="mr-2">{mod.icon}</span>
-                            {mod.title}
-                          </td>
-                          <td className="py-4 px-5 text-slate-600 leading-relaxed align-top">
-                            {mod.description}
-                          </td>
-                          <td className="py-4 px-5 font-medium text-violet-700 align-top">
-                            {mod.benefit}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            ) : (
-              <div className="grid md:grid-cols-2 gap-5">
-                {software.modules.map((mod, idx) => (
-                  <div
-                    key={idx}
-                    className="rounded-2xl border border-slate-200/90 bg-white/95 p-6 shadow-sm hover:border-violet-300 transition"
-                  >
-                    <h3 className="font-bold text-slate-900 text-base md:text-lg mb-2 flex items-center gap-2.5">
-                      <span>{mod.icon}</span>
-                      <span>{mod.title}</span>
-                    </h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">{mod.description}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-        ) : (
-          <section id="fonctionnalites" className="mb-14 rounded-2xl border border-slate-200 bg-slate-50/70 p-6">
-            <h2 className="font-bold text-slate-900 mb-4">Points clés</h2>
-            <ul className="space-y-3">
-              {software.features.map((feat, idx) => (
-                <li key={idx} className="flex items-start gap-2.5 text-sm text-slate-700">
-                  <CheckCircle2 className="w-4 h-4 text-violet-600 shrink-0 mt-0.5" />
-                  <span>{feat}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {software.targetAudienceSection && (
-          <section className="mb-14 rounded-3xl border border-slate-200/90 bg-slate-50/70 p-6 md:p-10">
-            <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 mb-6 flex items-center gap-2.5">
-              <Users className="w-6 h-6 text-violet-600" />
-              {software.targetAudienceSection.title}
-            </h2>
-            <ul className="space-y-4">
-              {software.targetAudienceSection.items.map((item, idx) => (
-                <li
-                  key={idx}
-                  className="flex items-start gap-3 rounded-2xl bg-white border border-slate-200/80 p-4 shadow-sm text-sm md:text-base text-slate-700 leading-relaxed"
-                >
-                  <CheckCircle2 className="w-5 h-5 text-violet-600 shrink-0 mt-0.5" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {software.stepsSection && (
-          <section className="mb-14">
-            <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 mb-6">
-              {software.stepsSection.title}
-            </h2>
-            <div className="grid md:grid-cols-3 gap-6">
-              {software.stepsSection.steps.map((step, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-3xl border border-slate-200/90 bg-gradient-to-b from-white to-slate-50/70 p-6 shadow-sm"
-                >
-                  <span className="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 mb-3">
-                    {step.number}
+                  <img
+                    src={imgSrc}
+                    alt={`${soft.name} ${i + 1}`}
+                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <span className="absolute bottom-2.5 end-2.5 px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-xs inline-flex items-center gap-1">
+                    <ZoomIn className="w-3.5 h-3.5" /> {t.zoomHint}
                   </span>
-                  <h3 className="font-bold text-slate-900 text-lg mb-2">{step.title}</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">{step.description}</p>
                 </div>
               ))}
             </div>
           </section>
         )}
 
-        {software.comparisonSection && (
-          <section id="avantages" className="mb-14">
-            <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 mb-6">
-              {software.comparisonSection.title}
-            </h2>
-            <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-600">
-                      <th className="py-4 px-5">Fonctionnalité</th>
-                      <th className="py-4 px-5">Gestion Papier / Excel</th>
-                      <th className="py-4 px-5">Logiciels classiques complexes</th>
-                      <th className="py-4 px-5 text-violet-700 bg-violet-50/60">
-                        {software.brandName || software.name}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200/70 text-sm">
-                    {software.comparisonSection.rows.map((row, idx) => (
-                      <tr key={idx} className="hover:bg-slate-50/50 transition">
-                        <td className="py-4 px-5 font-bold text-slate-900">{row.feature}</td>
-                        <td className="py-4 px-5 text-slate-500">{row.paper}</td>
-                        <td className="py-4 px-5 text-slate-500">{row.classic}</td>
-                        <td className="py-4 px-5 font-bold text-violet-700 bg-violet-50/30">
-                          ✓ {row.ours}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+        <section id="fonctionnalites" className="space-y-6">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+            {t.highlightsTitle}
+          </h2>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {soft.features.map((feat, idx) => (
+              <div
+                key={idx}
+                className="flex items-start gap-3 p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80"
+              >
+                <CheckCircle2 className="w-5 h-5 text-violet-600 shrink-0 mt-0.5" />
+                <span className="text-sm text-slate-700 leading-relaxed">
+                  {feat}
+                </span>
               </div>
-            </div>
-          </section>
-        )}
+            ))}
+          </div>
+        </section>
 
-        {software.testimonialsSection && (
-          <section className="mb-14">
-            <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 mb-6">
-              {software.testimonialsSection.title}
+        {soft.pillars && soft.pillars.length > 0 && (
+          <section className="space-y-6">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+              {t.pillarsTitle}
             </h2>
-            <div className="grid md:grid-cols-2 gap-6">
-              {software.testimonialsSection.items.map((item, idx) => (
+            <div className="grid sm:grid-cols-2 gap-5">
+              {soft.pillars.map((pillar, idx) => (
                 <div
                   key={idx}
-                  className="rounded-3xl border border-slate-200/90 bg-white p-6 md:p-8 shadow-sm flex flex-col justify-between"
+                  className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs"
                 >
-                  <div>
-                    <Quote className="w-7 h-7 text-violet-500/40 mb-3" />
-                    <p className="text-sm md:text-base text-slate-700 italic leading-relaxed mb-5">
-                      &ldquo;{item.quote}&rdquo;
-                    </p>
-                  </div>
-                  <div className="pt-4 border-t border-slate-100">
-                    <p className="font-bold text-slate-900 text-sm">{item.author}</p>
-                    <p className="text-xs text-slate-500">{item.role}</p>
-                  </div>
+                  <h3 className="text-base font-bold text-slate-900 mb-2">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    {pillar.description}
+                  </p>
                 </div>
               ))}
             </div>
           </section>
         )}
 
-        {software.pricingSection && (
-          <section id="tarifs" className="mb-14">
-            <div className="text-center max-w-2xl mx-auto mb-8">
-              <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 mb-2">
-                {software.pricingSection.title}
+        {soft.modules && soft.modules.length > 0 && (
+          <section id="modules" className="space-y-6">
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+                {modulesHeading}
               </h2>
-              <p className="text-sm md:text-base text-slate-600">
-                {software.pricingSection.subtitle}
+              <p className="text-sm text-slate-500 mt-1">{modulesSub}</p>
+            </div>
+            <div className="grid md:grid-cols-2 gap-5">
+              {soft.modules.map((mod, idx) => (
+                <div
+                  key={idx}
+                  className="p-6 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-xl">{mod.icon}</span>
+                    <h3 className="text-base font-bold text-slate-900">
+                      {mod.title}
+                    </h3>
+                  </div>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    {mod.description}
+                  </p>
+                  {mod.benefit && (
+                    <p className="text-xs font-semibold text-violet-700 pt-1">
+                      • {mod.benefit}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {soft.pricingSection && soft.pricingSection.tiers.length > 0 && (
+          <section id="tarifs" className="space-y-6">
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+                {soft.pricingSection.title}
+              </h2>
+              <p className="text-sm text-slate-500 mt-1">
+                {soft.pricingSection.subtitle}
               </p>
             </div>
-
             <div className="grid md:grid-cols-3 gap-6">
-              {software.pricingSection.tiers.map((tier, idx) => {
-                const packMsg = encodeURIComponent(
-                  `Bonjour, je souhaite connaître le tarif pour ${tier.name} (${software.brandName || software.name}).`
-                );
-
+              {soft.pricingSection.tiers.map((tier, idx) => {
+                const tierMsg =
+                  lang === "ar"
+                    ? `السلام عليكم، أرغب في طلب معلومات حول (${tier.name}) لبرنامج ${soft.name}`
+                    : `Bonjour, je souhaite des informations sur la formule "${tier.name}" pour ${soft.name}`;
                 return (
                   <div
                     key={idx}
-                    className={`rounded-3xl p-6 md:p-7 flex flex-col justify-between transition ${
+                    className={`rounded-2xl p-6 border flex flex-col justify-between ${
                       tier.highlighted
-                        ? "border-2 border-violet-600 bg-gradient-to-b from-violet-50/40 via-white to-white shadow-xl shadow-violet-500/10"
-                        : "border border-slate-200/90 bg-white shadow-sm"
+                        ? "bg-violet-50/50 border-violet-400 shadow-md"
+                        : "bg-white border-slate-200"
                     }`}
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-3">
-                        {tier.badge ? (
-                          <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-gradient-to-r from-blue-600 to-violet-600 text-white">
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <h3 className="text-lg font-bold text-slate-900">
+                          {tier.name}
+                        </h3>
+                        {tier.badge && (
+                          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-violet-600 text-white">
                             {tier.badge}
                           </span>
-                        ) : (
-                          <span />
                         )}
                       </div>
-                      <h3 className="text-lg font-extrabold text-slate-900 mb-1">
-                        {tier.name}
-                      </h3>
-                      <p className="text-xs font-medium text-slate-500 mb-5">
+                      <p className="text-xs text-slate-500 mb-4">
                         {tier.subtitle}
                       </p>
-                      <ul className="space-y-3 mb-7">
-                        {tier.features.map((feat, fIdx) => (
+                      <ul className="space-y-2 mb-6">
+                        {tier.features.map((f, i) => (
                           <li
-                            key={fIdx}
-                            className="flex items-start gap-2.5 text-sm text-slate-700"
+                            key={i}
+                            className="flex items-start gap-2 text-xs sm:text-sm text-slate-700"
                           >
                             <CheckCircle2 className="w-4 h-4 text-violet-600 shrink-0 mt-0.5" />
-                            <span>{feat}</span>
+                            <span>{f}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
 
                     <a
-                      href={`https://wa.me/${phone}?text=${packMsg}`}
+                      href={`https://wa.me/${phone}?text=${encodeURIComponent(tierMsg)}`}
                       target="_blank"
                       rel="noreferrer"
-                      className={`w-full py-3 px-4 rounded-xl text-sm font-semibold text-center transition ${
-                        tier.highlighted
-                          ? "bg-gradient-to-r from-blue-600 to-violet-600 text-white hover:opacity-95 shadow-md shadow-violet-500/20"
-                          : "bg-slate-900 text-white hover:bg-slate-800"
-                      }`}
+                      className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 text-white font-semibold text-xs sm:text-sm text-center hover:opacity-95 transition"
                     >
                       {tier.ctaLabel}
                     </a>
@@ -669,112 +517,69 @@ function SoftwareDetailContent() {
           </section>
         )}
 
-        {software.faqs && software.faqs.length > 0 && (
-          <section id="faq" className="mb-14">
-            <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 mb-6 flex items-center gap-2.5">
-              <HelpCircle className="w-6 h-6 text-violet-600" />
-              Questions fréquentes
+        {soft.faqs && soft.faqs.length > 0 && (
+          <section id="faq" className="space-y-4">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+              {t.faqTitle}
             </h2>
-            <div className="grid md:grid-cols-2 gap-6">
-              {software.faqs.map((faq, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-2xl border border-slate-200/90 bg-white/95 p-6 shadow-sm"
-                >
-                  <h3 className="font-bold text-slate-900 text-base mb-2.5">
-                    {faq.question}
-                  </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    {faq.answer}
-                  </p>
-                </div>
-              ))}
+            <div className="divide-y divide-slate-200 border-t border-b border-slate-200">
+              {soft.faqs.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div key={idx} className="py-4">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      className="w-full flex items-center justify-between gap-4 text-start font-bold text-sm sm:text-base text-slate-900"
+                    >
+                      <span>{item.question}</span>
+                      <ChevronDown
+                        className={`w-5 h-5 text-slate-500 shrink-0 transition-transform ${
+                          isOpen ? "rotate-180 text-violet-600" : ""
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <p className="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed pe-8">
+                        {item.answer}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </section>
         )}
 
-        {software.ctaFinal && (
-          <section className="rounded-3xl bg-gradient-to-r from-blue-600 to-violet-600 text-white p-8 md:p-12 mb-10 shadow-lg shadow-violet-500/20 text-center">
-            <h2 className="text-2xl md:text-4xl font-extrabold mb-3">
-              {software.ctaFinal.title}
-            </h2>
-            {software.ctaFinal.subtitle && (
-              <p className="text-sm md:text-base text-white/90 max-w-2xl mx-auto mb-7 leading-relaxed">
-                {software.ctaFinal.subtitle}
-              </p>
-            )}
-            <div className="flex flex-wrap items-center justify-center gap-4">
-              <a
-                href={`https://wa.me/${phone}?text=${whatsappDemoText}`}
-                target="_blank"
-                rel="noreferrer"
-                className="py-3.5 px-6 rounded-2xl bg-white text-slate-900 hover:bg-slate-100 font-semibold text-sm flex items-center gap-2 transition"
-              >
-                <Sparkles className="w-4 h-4 text-violet-600" />
-                {software.ctaFinal.primaryLabel}
-              </a>
-              <a
-                href={`https://wa.me/${phone}?text=${whatsappQuoteText}`}
-                target="_blank"
-                rel="noreferrer"
-                className="py-3.5 px-6 rounded-2xl bg-slate-950/30 hover:bg-slate-950/40 border border-white/25 text-white font-semibold text-sm flex items-center gap-2 transition"
-              >
-                <MessageCircle className="w-4 h-4" />
-                {software.ctaFinal.secondaryLabel}
-              </a>
+        <section className="rounded-3xl bg-gradient-to-r from-blue-600 to-violet-600 text-white p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full">
+              <Sparkles className="w-3.5 h-3.5" /> {soft.name}
             </div>
-          </section>
-        )}
-
-        {software.pitchCopy && (
-          <section className="rounded-3xl border border-violet-200/80 bg-gradient-to-br from-blue-50/60 via-white to-violet-50/70 p-6 md:p-8 mb-8">
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-              <div>
-                <h2 className="text-xl font-bold text-slate-900">
-                  Argumentaire prêt pour Réseaux Sociaux & WhatsApp
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Copiez ce texte pour vos publications Facebook, Instagram, TikTok ou WhatsApp.
-                </p>
-              </div>
-              <button
-                onClick={handleCopyPitch}
-                className="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 flex items-center gap-2 shadow-sm transition"
-              >
-                {copied ? (
-                  <>
-                    <Check className="w-4 h-4 text-emerald-600" /> Copié !
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-4 h-4 text-violet-600" /> Copier le texte
-                  </>
-                )}
-              </button>
-            </div>
-            <pre className="whitespace-pre-wrap font-sans text-sm text-slate-700 bg-white/90 rounded-2xl border border-slate-200/80 p-5 leading-relaxed">
-              {software.pitchCopy}
-            </pre>
-          </section>
-        )}
-
-        <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 pt-2">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>Conçu pour le marché marocain • Support & accompagnement inclus</span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold">{ctaTitle}</h2>
+            <p className="text-sm text-white/90 leading-relaxed">{ctaSubtitle}</p>
           </div>
-          {software.demoUrl && (
+
+          <div className="flex flex-wrap gap-3 shrink-0">
             <a
-              href={software.demoUrl}
+              href={`https://wa.me/${phone}?text=${encodeURIComponent(defaultWaMessage)}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 font-semibold text-violet-600 hover:underline"
+              className="px-5 py-3 rounded-xl bg-white text-slate-900 font-bold text-sm hover:bg-slate-100 transition"
             >
-              Lien démo direct <ExternalLink className="w-3.5 h-3.5" />
+              {primaryCtaText}
             </a>
-          )}
-        </div>
-      </div>
+            <a
+              href={`https://wa.me/${phone}`}
+              target="_blank"
+              rel="noreferrer"
+              className="px-5 py-3 rounded-xl bg-white/15 border border-white/30 text-white font-semibold text-sm hover:bg-white/20 transition"
+            >
+              {secondaryCtaText}
+            </a>
+          </div>
+        </section>
+      </main>
     </div>
   );
 }
@@ -783,8 +588,8 @@ export default function SoftwareDetailPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-white flex items-center justify-center text-sm text-slate-500">
-          Chargement de la fiche logiciel...
+        <div className="min-h-screen bg-white flex items-center justify-center text-sm font-semibold text-slate-500">
+          Chargement / جاري التحميل...
         </div>
       }
     >
