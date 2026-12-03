@@ -1162,7 +1162,7 @@ Fini les carnets papier, les montures oubliées en atelier et les relances manue
       "/screenshots/parapro-2.png",
       "/screenshots/parapro-3.png",
     ],
-    demoUrl: "https://parapro-maroc.web.app",
+    demoUrl: "https://parapro-paralocation-demo.vercel.app/",
     whatsappPhone: "212658204441",
     features: [
       "Tableau de Bord & Pilotage en Temps Réel (CA jour, stock, commandes WhatsApp, crédits & alertes péremption)",
@@ -1285,6 +1285,7 @@ Fini les carnets papier, les montures oubliées en atelier et les relances manue
 ✅ Commandes WhatsApp / téléphone & suivi des expéditions jusqu'à l'encaissement
 ✅ Crédits clients, fournisseurs, trésorerie, bilan 10 ans & droits utilisateurs
 ✅ 100 % hors ligne & sans abonnement mensuel récurrent
+🔗 Testez la démo en action ici : https://parapro-paralocation-demo.vercel.app/
 📲 Contact WhatsApp : +212 6 58 20 44 41`,
     ar: {
       name: "ParaPro Maroc — بارابرو المغرب",
@@ -1436,6 +1437,7 @@ Fini les carnets papier, les montures oubliées en atelier et les relances manue
       "/screenshots/paralocation-2.png",
       "/screenshots/paralocation-3.png",
     ],
+    demoUrl: "https://parapro-paralocation-demo.vercel.app/",
     whatsappPhone: "212658204441",
     features: [
       "Gestion Complète du Parc Matériel : catalogue pré-configuré (lits médicalisés, concentrateurs d'oxygène, fauteuils roulants, matelas anti-escarres, tire-laits, etc.), articles personnalisés, état en temps réel (Disponible, En location, En maintenance), lots/références, photos et historique complet",
@@ -1545,6 +1547,7 @@ Fini les carnets papier, les montures oubliées en atelier et les relances manue
 ✅ Caisse, factures personnalisées & suivi des règlements (Totalité, Partiel, Crédit + reste à payer)
 ✅ Alertes de retard avec téléphone client + calcul dynamique du CA, bénéfice net & ROI
 ✅ 100 % hors-ligne sur Windows & en-tête de documents personnalisable
+🔗 Testez la démo en action ici : https://parapro-paralocation-demo.vercel.app/
 📲 Contact WhatsApp : +212 6 58 20 44 41`,
     ar: {
       name: "ParaLocation Maroc — بارا لوكاسيون المغرب",
